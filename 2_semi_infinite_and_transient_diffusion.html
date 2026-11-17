@@ -1,0 +1,652 @@
+<!doctype html><html><head><title>Sim 2 · Semi-Infinite Solid & Transient Diffusion</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6edf3;background:#0d1117}
+header{background:#10243a;border-bottom:1px solid #1f3a57;color:#e6edf3;padding:10px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .sub{opacity:.8;font-size:13px}
+header a{color:#8fc3ff;text-decoration:none}
+header a:hover{text-decoration:underline}
+.wrap{display:grid;grid-template-columns:360px 1fr;gap:14px;padding:14px;align-items:start}
+aside{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 12px;max-height:calc(100vh - 80px);overflow:auto;position:sticky;top:10px}
+main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 12px}
+.card h2{font-size:14px;margin:0 0 6px;color:#8fc3ff}
+.grp{margin:12px 0 4px;padding-top:8px;border-top:1px solid #30363d;font-weight:600;color:#8fc3ff;font-size:13px}
+.grp:first-child{border-top:none;margin-top:0}
+.fld{display:grid;grid-template-columns:1fr 110px 74px;align-items:center;gap:6px;margin:3px 0;font-size:13px}
+.fld input[type=text]{width:100%;padding:3px 6px;border:1px solid #30363d;border-radius:4px;font:13px ui-monospace,Menlo,monospace;background:#0d1117;color:#e6edf3}
+.fld input[type=text]:focus{outline:1px solid #58a6ff;border-color:#58a6ff}
+.fld input.bad{background:#3a1515;border-color:#f85149}
+.fld select{grid-column:2 / span 2;padding:3px;border:1px solid #30363d;border-radius:4px;font-size:13px;background:#0d1117;color:#e6edf3}
+.fld.chk{grid-template-columns:20px 1fr}
+.fld.txt{grid-template-columns:1fr}
+.fld.txt input{font-size:13px}
+input[type=checkbox]{accent-color:#58a6ff}
+input[type=range]{accent-color:#58a6ff}
+.fu{color:#9fb0c0;font-size:12px}
+.ft .katex{font-size:1.02em}
+.presets select{width:100%;padding:5px;border:1px solid #58a6ff;border-radius:4px;font-size:13px;margin-bottom:6px;background:#0d1117;color:#e6edf3}
+.picture{position:relative}
+.picture canvas{width:100%;height:440px;display:block}
+.timebar{display:flex;align-items:center;gap:10px;margin-top:6px}
+.timebar input[type=range]{flex:1}
+.timebar button{padding:4px 12px;border:1px solid #58a6ff;background:#1f6feb;color:#fff;border-radius:4px;cursor:pointer}
+.timebar .tnow{min-width:170px;text-align:right}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.plot{position:relative;width:100%}
+.plot canvas{position:absolute;left:18px;top:0;width:calc(100% - 18px);height:calc(100% - 18px)}
+.pl-x{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:13px}
+.pl-y{position:absolute;left:-2px;top:45%;transform:rotate(-90deg) translateX(-50%);transform-origin:left top;font-size:13px;white-space:nowrap}
+.pl-leg{width:max-content;position:absolute;right:20px;top:6px;background:rgba(22,27,34,.92);border:1px solid #30363d;font-size:12px;display:flex;flex-direction:column;gap:1px;padding:2px 6px;border-radius:4px}
+.pl-leg > span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pl-leg i{display:inline-block;width:22px}
+.pl-leg .katex,.pl-leg .katex *{white-space:nowrap}
+.ro{padding:2px 0;font-size:14px}
+.roh{font-weight:600;color:#8fc3ff;margin-top:8px;border-top:1px solid #30363d;padding-top:6px}
+.roh:first-child{border-top:none;margin-top:0;padding-top:0}
+.eqref{margin-left:8px;font-size:11px;background:#1f3550;color:#9cc8ff;border-radius:3px;padding:1px 5px}
+.verdict{margin:5px 0;padding:5px 8px;border-radius:5px;font-size:14px}
+.verdict.ok{background:#12261a;border:1px solid #2ea043}
+.verdict.bad{background:#2a1414;border:1px solid #f85149}
+.note{font-size:12px;color:#9fb0c0;margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{padding:4px 10px;border:1px solid #58a6ff;background:transparent;color:#8fc3ff;border-radius:4px;cursor:pointer;font-size:13px}
+.err{color:#ff7b72;font-size:12px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#30363d;border-radius:5px}::-webkit-scrollbar-track{background:#0d1117}
+</style></head>
+<body>
+<header><a href="index.html">← all simulators</a><h1>Sim 2 · Semi-infinite solid & transient diffusion (packet [7], [15])</h1><span class="sub">Heat mode = Ch. 5 · Mass mode = Ch. 14 (same erf math). Press ▶ to watch the front move in.</span></header>
+<div class="wrap">
+<aside>
+  <div class="presets"><select id="preset"></select></div>
+  <div id="fields"></div>
+</aside>
+<main>
+  <div class="card picture">
+    <canvas id="pic"></canvas>
+    <div class="timebar"><button id="play">▶ Play</button><input type="range" id="tslider" min="0" max="1000" value="500"><span class="tnow" id="tnow"></span></div>
+  </div>
+  <div class="plots">
+    <div class="card"><h2>Profiles into the solid (like book Fig. 5.7)</h2><div id="p1"></div></div>
+    <div class="card"><h2>Surface value vs. time</h2><div id="p2"></div></div>
+    <div class="card"><h2>Surface flux vs. time</h2><div id="p3"></div></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h2>Numbers</h2><div id="ro1"></div></div>
+    <div class="card"><h2>Finders</h2><div id="ro2"></div></div>
+  </div>
+</main>
+</div>
+<script>/* ===== MSE 3210 simulators: shared toolkit ===== */
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const SIGMA = 5.67e-8, RU = 8.314; // RU in kJ/kmol·K == J/mol·K ; for kmol use 8314 J/kmol·K
+const RU_J_KMOL = 8314;
+
+/* ---------- number formatting ---------- */
+function fmt(x, sig = 4) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  if (!Number.isFinite(x)) return x > 0 ? "\\infty" : "-\\infty";
+  if (x === 0) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e5 || a < 1e-3) {
+    const e = Math.floor(Math.log10(a));
+    let m = x / Math.pow(10, e);
+    let ms = (+m.toPrecision(sig)).toString();
+    if (ms === "10" || ms === "-10") { ms = ms.replace("10", "1"); return `${ms}\\times10^{${e + 1}}`; }
+    return `${ms}\\times10^{${e}}`;
+  }
+  return (+x.toPrecision(sig)).toString();
+}
+function fmtPlain(x, sig = 3) {
+  if (!Number.isFinite(x)) return "–";
+  if (x === 0) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e5 || a < 1e-3) return x.toExponential(sig - 1);
+  return (+x.toPrecision(sig)).toString();
+}
+
+/* ---------- KaTeX helpers ---------- */
+function tex(el, s, display = false) {
+  if (typeof el === "string") el = $(el);
+  if (!el) return;
+  try { katex.render(s, el, { displayMode: display, throwOnError: false }); }
+  catch (e) { el.textContent = s; }
+}
+function texHTML(s, display = false) {
+  try { return katex.renderToString(s, { displayMode: display, throwOnError: false }); }
+  catch (e) { return s; }
+}
+/* render every element with data-tex attribute */
+function renderStaticTex(root = document) {
+  $$("[data-tex]", root).forEach(el => tex(el, el.getAttribute("data-tex"), el.hasAttribute("data-display")));
+}
+
+/* ---------- special functions ---------- */
+function erfc(x) { // Numerical Recipes erfcc, rel err < 1.2e-7
+  const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+  const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+    t * (-0.82215223 + t * 0.17087277)))))))));
+  return x >= 0 ? r : 2 - r;
+}
+function erf(x) { return 1 - erfc(x); }
+/* exp(a)*erfc(b), stable for large b */
+function expErfc(a, b) {
+  if (b < 4) return Math.exp(a) * erfc(b);
+  const z = b, t = 1 / (1 + 0.5 * z);
+  const poly = -1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+    t * (-0.82215223 + t * 0.17087277))))))));
+  return t * Math.exp(a - z * z + poly);
+}
+function erfinv(y) { // Newton on erf
+  if (y <= -1) return -Infinity; if (y >= 1) return Infinity;
+  let x = 0;
+  const a = 0.147, ln = Math.log(1 - y * y);
+  x = Math.sign(y) * Math.sqrt(Math.sqrt((2 / (Math.PI * a) + ln / 2) ** 2 - ln / a) - (2 / (Math.PI * a) + ln / 2));
+  for (let i = 0; i < 4; i++) x -= (erf(x) - y) / (2 / Math.sqrt(Math.PI) * Math.exp(-x * x));
+  return x;
+}
+function besselJ0(x) {
+  const ax = Math.abs(x);
+  if (ax < 8) {
+    const y = x * x;
+    const a1 = 57568490574.0 + y * (-13362590354.0 + y * (651619640.7 + y * (-11214424.18 + y * (77392.33017 + y * (-184.9052456)))));
+    const a2 = 57568490411.0 + y * (1029532985.0 + y * (9494680.718 + y * (59272.64853 + y * (267.8532712 + y))));
+    return a1 / a2;
+  }
+  const z = 8 / ax, y = z * z, xx = ax - 0.785398164;
+  const a1 = 1 + y * (-0.1098628627e-2 + y * (0.2734510407e-4 + y * (-0.2073370639e-5 + y * 0.2093887211e-6)));
+  const a2 = -0.1562499995e-1 + y * (0.1430488765e-3 + y * (-0.6911147651e-5 + y * (0.7621095161e-6 - y * 0.934935152e-7)));
+  return Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * a1 - z * Math.sin(xx) * a2);
+}
+function besselJ1(x) {
+  const ax = Math.abs(x);
+  if (ax < 8) {
+    const y = x * x;
+    const a1 = x * (72362614232.0 + y * (-7895059235.0 + y * (242396853.1 + y * (-2972611.439 + y * (15704.48260 + y * (-30.16036606))))));
+    const a2 = 144725228442.0 + y * (2300535178.0 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y))));
+    return a1 / a2;
+  }
+  const z = 8 / ax, y = z * z, xx = ax - 2.356194491;
+  const a1 = 1 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * (-0.240337019e-6))));
+  const a2 = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
+  const ans = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * a1 - z * Math.sin(xx) * a2);
+  return x < 0 ? -ans : ans;
+}
+/* first n roots of f on (0, ∞) by scanning */
+function findRoots(f, n, step = 0.002) {
+  const roots = []; let a = 1e-9, fa = f(a);
+  for (let x = step; roots.length < n && x < 2000; x += step) {
+    const fb = f(x);
+    if (fa === 0) { roots.push(a); }
+    else if (fa * fb < 0) {
+      let lo = a, hi = x, flo = fa;
+      for (let i = 0; i < 60; i++) { const m = 0.5 * (lo + hi), fm = f(m); if (flo * fm <= 0) hi = m; else { lo = m; flo = fm; } }
+      roots.push(0.5 * (lo + hi));
+    }
+    a = x; fa = fb;
+  }
+  return roots;
+}
+function bisect(f, lo, hi, it = 80) {
+  let flo = f(lo), fhi = f(hi);
+  if (!(flo * fhi <= 0)) return NaN;
+  for (let i = 0; i < it; i++) { const m = 0.5 * (lo + hi), fm = f(m); if (flo * fm <= 0) { hi = m; fhi = fm; } else { lo = m; flo = fm; } }
+  return 0.5 * (lo + hi);
+}
+/* integral on [0,L] with x = L s^2 substitution (handles 1/sqrt(x) at 0) */
+function integrate0L(f, L, n = 400) {
+  let sum = 0; const h = 1 / n;
+  for (let i = 0; i <= n; i++) {
+    const s = i * h, w = (i === 0 || i === n) ? 1 : (i % 2 ? 4 : 2);
+    const x = L * s * s; let v = f(Math.max(x, 1e-12 * L)) * 2 * L * s;
+    if (!Number.isFinite(v)) v = 0;
+    sum += w * v;
+  }
+  return sum * h / 3;
+}
+
+/* ---------- colours ---------- */
+const CMAP = [[44, 123, 182], [171, 217, 233], [255, 255, 191], [253, 174, 97], [215, 25, 28]];
+function cmap(f) {
+  f = Math.max(0, Math.min(1, f)); const p = f * (CMAP.length - 1), i = Math.min(Math.floor(p), CMAP.length - 2), r = p - i;
+  const c = CMAP[i].map((v, k) => Math.round(v + (CMAP[i + 1][k] - v) * r));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+const COL = { hot: "#ff6b5b", fluid: "#6aa8f0", rad: "#ffa94d", mass: "#4cd08a", mass2: "#c58af0", solid: "#3a4552", ink: "#dfe7ef", grid: "#2a3644", hd: "#8fc3ff" };
+
+/* ---------- canvas helpers ---------- */
+function setupCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  cv.width = Math.max(10, Math.round(r.width * dpr)); cv.height = Math.max(10, Math.round(r.height * dpr));
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: r.height };
+}
+function arrow(ctx, x, y, dx, dy, color, head = 6, width = 2, alpha = 1) {
+  const L = Math.hypot(dx, dy); if (L < 0.5) return;
+  const ux = dx / L, uy = dy / L;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux * head * 0.8, y + dy - uy * head * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + dx, y + dy);
+  ctx.lineTo(x + dx - ux * head - uy * head * 0.5, y + dy - uy * head + ux * head * 0.5);
+  ctx.lineTo(x + dx - ux * head + uy * head * 0.5, y + dy - uy * head - ux * head * 0.5);
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function zigArrow(ctx, x, y, dx, dy, color, alpha = 1) {
+  const L = Math.hypot(dx, dy); if (L < 2) return; const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, y);
+  const seg = 4, n = Math.floor((L - 6) / seg);
+  for (let i = 1; i <= n; i++) { const s = i * seg, o = (i % 2 ? 3 : -3); ctx.lineTo(x + ux * s + nx * o, y + uy * s + ny * o); }
+  ctx.lineTo(x + ux * (L - 6), y + uy * (L - 6)); ctx.stroke(); ctx.restore();
+  arrow(ctx, x + ux * (L - 7), y + uy * (L - 7), ux * 7, uy * 7, color, 6, 1.8, alpha);
+}
+function hatch(ctx, x, y, w, h, color = "#9fb0c0", gap = 6) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = color; ctx.lineWidth = 1;
+  for (let s = -h; s < w + h; s += gap) { ctx.beginPath(); ctx.moveTo(x + s, y + h); ctx.lineTo(x + s + h, y); ctx.stroke(); }
+  ctx.restore(); ctx.strokeStyle = color; ctx.strokeRect(x, y, w, h);
+}
+function label(ctx, s, x, y, color = COL.ink, align = "center", font = "12px system-ui") {
+  ctx.save(); ctx.fillStyle = color; ctx.font = font; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); ctx.restore();
+}
+function colorBar(ctx, x, y, w, h, tmin, tmax, title = "T (°C)") {
+  for (let i = 0; i < h; i++) { ctx.fillStyle = cmap(1 - i / h); ctx.fillRect(x, y + i, w, 1.2); }
+  ctx.strokeStyle = "#9fb0c0"; ctx.strokeRect(x, y, w, h);
+  label(ctx, fmtPlain(tmax), x + w + 4, y + 4, COL.ink, "left", "11px system-ui");
+  label(ctx, fmtPlain(tmin), x + w + 4, y + h - 4, COL.ink, "left", "11px system-ui");
+  label(ctx, title, x + w / 2, y - 10, COL.ink, "center", "11px system-ui");
+}
+
+/* ---------- plots with KaTeX axis labels ---------- */
+function niceTicks(lo, hi, n = 5) {
+  if (!(hi > lo)) { hi = lo + 1; }
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const err = step0 / mag; const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) t.push(Math.abs(v) < step * 1e-6 ? 0 : +v.toPrecision(12));
+  return t;
+}
+class Plot {
+  constructor(host, { xlabel = "x", ylabel = "y", height = 230 } = {}) {
+    host.classList.add("plot"); host.style.height = height + "px";
+    host.innerHTML = `<canvas></canvas><div class="pl-y"></div><div class="pl-x"></div><div class="pl-leg"></div>`;
+    this.host = host; this.cv = $("canvas", host); this.xl = $(".pl-x", host); this.yl = $(".pl-y", host); this.leg = $(".pl-leg", host);
+    this.setLabels(xlabel, ylabel);
+  }
+  setLabels(x, y) { if (x !== this._x) { tex(this.xl, x); this._x = x; } if (y !== this._y) { tex(this.yl, y); this._y = y; } }
+  draw(o) {
+    const { ctx, W, H } = setupCanvas(this.cv);
+    const m = { l: 58, r: 14, t: 10, b: 34 }; const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    let xs = [], ys = [];
+    (o.series || []).forEach(s => s.pts.forEach(p => { if (Number.isFinite(p[0]) && Number.isFinite(p[1])) { xs.push(p[0]); ys.push(p[1]); } }));
+    (o.hlines || []).forEach(h => Number.isFinite(h.y) && ys.push(h.y));
+    let xmin = o.xmin ?? Math.min(...xs), xmax = o.xmax ?? Math.max(...xs), ymin = o.ymin ?? Math.min(...ys), ymax = o.ymax ?? Math.max(...ys);
+    if (!Number.isFinite(xmin)) { xmin = 0; xmax = 1; } if (!Number.isFinite(ymin)) { ymin = 0; ymax = 1; }
+    if (ymax - ymin < 1e-12 * Math.max(1, Math.abs(ymax))) { ymin -= 1; ymax += 1; }
+    if (o.ypad !== false) { const p = (ymax - ymin) * 0.06; if (o.ymin === undefined) ymin -= p; if (o.ymax === undefined) ymax += p; }
+    const X = v => m.l + (v - xmin) / (xmax - xmin) * pw, Y = v => m.t + ph - (v - ymin) / (ymax - ymin) * ph;
+    this.X = X; this.Y = Y; this.box = { m, pw, ph, xmin, xmax, ymin, ymax };
+    ctx.clearRect(0, 0, W, H); ctx.font = "11px system-ui"; ctx.fillStyle = "#9fb0c0";
+    niceTicks(xmin, xmax, Math.max(3, Math.floor(pw / 70))).forEach(t => { const x = X(t); ctx.strokeStyle = COL.grid; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke(); ctx.textAlign = "center"; ctx.fillText(fmtPlain(t), x, m.t + ph + 13); });
+    niceTicks(ymin, ymax, Math.max(3, Math.floor(ph / 40))).forEach(t => { const y = Y(t); ctx.strokeStyle = COL.grid; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke(); ctx.textAlign = "right"; ctx.fillText(fmtPlain(t), m.l - 5, y + 4); });
+    ctx.strokeStyle = "#c9d4df"; ctx.lineWidth = 1; ctx.strokeRect(m.l, m.t, pw, ph);
+    ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip();
+    (o.hlines || []).forEach(h => { if (!Number.isFinite(h.y)) return; ctx.setLineDash([5, 4]); ctx.strokeStyle = h.color || "#8a96a3"; ctx.beginPath(); ctx.moveTo(m.l, Y(h.y)); ctx.lineTo(m.l + pw, Y(h.y)); ctx.stroke(); ctx.setLineDash([]); if (h.text) { ctx.fillStyle = h.color || "#9fb0c0"; ctx.textAlign = "right"; ctx.fillText(h.text, m.l + pw - 4, Y(h.y) - 4); } });
+    (o.vlines || []).forEach(v => { if (!Number.isFinite(v.x)) return; ctx.setLineDash(v.dash || [3, 3]); ctx.strokeStyle = v.color || "#8a96a3"; ctx.lineWidth = v.width || 1; ctx.beginPath(); ctx.moveTo(X(v.x), m.t); ctx.lineTo(X(v.x), m.t + ph); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; if (v.text) { ctx.fillStyle = v.color || "#9fb0c0"; ctx.textAlign = "left"; ctx.fillText(v.text, X(v.x) + 3, m.t + 11); } });
+    (o.series || []).forEach(s => {
+      ctx.strokeStyle = s.color || COL.hot; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.beginPath(); let pen = false;
+      s.pts.forEach(p => { if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) { pen = false; return; } const x = X(p[0]), y = Y(p[1]); if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y); });
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+    (o.marks || []).forEach(k => { if (!Number.isFinite(k.x) || !Number.isFinite(k.y)) return; ctx.fillStyle = k.color || "#e6edf3"; ctx.beginPath(); ctx.arc(X(k.x), Y(k.y), k.r || 4, 0, 7); ctx.fill(); if (k.text) { ctx.textAlign = "left"; ctx.fillText(k.text, X(k.x) + 6, Y(k.y) - 6); } });
+    (o.lines || []).forEach(l => { ctx.strokeStyle = l.color || "#e6edf3"; ctx.setLineDash(l.dash || [4, 3]); ctx.lineWidth = l.width || 1.5; ctx.beginPath(); ctx.moveTo(X(l.x0), Y(l.y0)); ctx.lineTo(X(l.x1), Y(l.y1)); ctx.stroke(); ctx.setLineDash([]); });
+    ctx.restore();
+    const legKey = JSON.stringify((o.series || []).filter(s => s.label).map(s => [s.label, s.color, s.dash]));
+    if (legKey !== this._leg) { this._leg = legKey; this.leg.innerHTML = (o.series || []).filter(s => s.label).map(s => `<span><i style="border-top:2px ${s.dash ? "dashed" : "solid"} ${s.color || COL.hot}"></i>${texHTML(s.label)}</span>`).join(""); }
+  }
+}
+
+/* ---------- parameter panels ---------- */
+/* spec: {id, tex, unit, val, help, show:()=>bool} | {group:"Title"} */
+function buildFields(host, spec, onChange) {
+  host.innerHTML = "";
+  spec.forEach(s => {
+    if (s.group) { const g = document.createElement("div"); g.className = "grp"; g.dataset.gid = s.gid || ""; g.innerHTML = s.group; host.appendChild(g); return; }
+    const row = document.createElement("label"); row.className = "fld"; row.dataset.id = s.id;
+    if (s.type === "select") {
+      row.innerHTML = `<span class="ft"></span><select id="${s.id}">${s.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`;
+    } else if (s.type === "check") {
+      row.classList.add("chk"); row.innerHTML = `<input type="checkbox" id="${s.id}" ${s.val ? "checked" : ""}><span class="ft"></span>`;
+    } else if (s.type === "text") {
+      row.classList.add("txt"); row.innerHTML = `<span class="ft"></span><input type="text" id="${s.id}" value="${s.val}" spellcheck="false">`;
+    } else {
+      row.innerHTML = `<span class="ft"></span><input type="text" inputmode="decimal" id="${s.id}" value="${s.val}"><span class="fu"></span>`;
+      if (s.unit) tex($(".fu", row), s.unit);
+    }
+    const ft = $(".ft", row); if (s.tex) tex(ft, s.tex); else ft.textContent = s.label || s.id;
+    if (s.help) row.title = s.help;
+    host.appendChild(row);
+    const inp = $("#" + s.id, row);
+    inp.addEventListener(s.type === "check" || s.type === "select" ? "change" : "input", onChange);
+  });
+}
+function readFields(spec) {
+  const v = {};
+  spec.forEach(s => {
+    if (!s.id) return; const el = document.getElementById(s.id); if (!el) return;
+    if (s.type === "check") v[s.id] = el.checked;
+    else if (s.type === "select" || s.type === "text") v[s.id] = el.value;
+    else { const x = parseFloat(String(el.value).replace(/,/g, "")); v[s.id] = x; el.classList.toggle("bad", !Number.isFinite(x)); }
+  });
+  return v;
+}
+function setFields(obj) {
+  Object.entries(obj).forEach(([k, val]) => {
+    const el = document.getElementById(k); if (!el) return;
+    if (el.type === "checkbox") el.checked = !!val; else el.value = val;
+  });
+}
+function showFields(spec, v) {
+  spec.forEach(s => {
+    const show = s.show ? !!s.show(v) : true;
+    if (s.id) { const row = document.querySelector(`.fld[data-id="${s.id}"]`); if (row) row.style.display = show ? "" : "none"; }
+    else if (s.group && s.gid) { const g = document.querySelector(`.grp[data-gid="${s.gid}"]`); if (g) g.style.display = show ? "" : "none"; }
+  });
+}
+
+/* ---------- readout list (KaTeX lines + verdicts) ---------- */
+function setReadout(host, items) {
+  host.innerHTML = items.map(it => {
+    if (typeof it === "string") return `<div class="ro">${texHTML(it)}</div>`;
+    if (it.h) return `<div class="roh">${it.h}</div>`;
+    if (it.ok !== undefined) return `<div class="verdict ${it.ok ? "ok" : "bad"}">${it.html ?? texHTML(it.tex)}</div>`;
+    if (it.note) return `<div class="note">${it.note}</div>`;
+    if (it.tex) return `<div class="ro">${texHTML(it.tex)}${it.eq ? `<span class="eqref">${it.eq}</span>` : ""}</div>`;
+    return "";
+  }).join("");
+}
+
+/* ---------- animation clock ---------- */
+class Clock {
+  constructor(slider, playBtn, onTick, { duration = 8 } = {}) {
+    this.sl = slider; this.btn = playBtn; this.onTick = onTick; this.duration = duration; this.playing = false; this.f = 0;
+    slider.addEventListener("input", () => { this.f = slider.value / 1000; onTick(); });
+    playBtn.addEventListener("click", () => this.toggle());
+    let last = performance.now();
+    const loop = now => {
+      const dt = (now - last) / 1000; last = now; this.phase = (this.phase || 0) + dt;
+      if (this.playing) { this.f += dt / this.duration; if (this.f >= 1) { this.f = 1; this.toggle(false); } this.sl.value = Math.round(this.f * 1000); }
+      onTick(dt);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  toggle(force) { this.playing = force === undefined ? !this.playing : force; if (this.playing && this.f >= 1) this.f = 0; this.btn.textContent = this.playing ? "❚❚ Pause" : "▶ Play"; }
+  set(f) { this.f = f; this.sl.value = Math.round(f * 1000); }
+}
+
+/* ---------- moving flux arrows ----------
+   paths: array of {x0,y0,dx,dy,len,mag,color,kind:'line'|'zig'}  (unit direction dx,dy; mag 0..1)
+   Each path shows arrows sliding along it, speed & density ∝ mag. */
+function drawFluxPaths(ctx, paths, phase) {
+  paths.forEach((p, i) => {
+    const mag = Math.max(0, Math.min(1, p.mag)); if (mag < 0.02) return;
+    const spacing = p.spacing || 26, alen = p.alen || 11;
+    const speed = 12 + 55 * mag; const off = ((phase * speed + i * 7.3) % spacing + spacing) % spacing;
+    for (let s = off; s < p.len - alen * 0.3; s += spacing) {
+      const x = p.x0 + p.dx * s, y = p.y0 + p.dy * s;
+      const a = Math.min(1, 0.25 + 0.85 * mag) * Math.min(1, (p.len - s) / 14, (s + 4) / 10);
+      if (p.kind === "zig") zigArrow(ctx, x, y, p.dx * alen * 1.6, p.dy * alen * 1.6, p.color, a);
+      else arrow(ctx, x, y, p.dx * alen, p.dy * alen, p.color, 5, 1.6 + mag, a);
+    }
+  });
+}
+
+/* ---------- presets ---------- */
+function buildPresets(sel, presets, apply) {
+  sel.innerHTML = `<option value="">— load a problem —</option>` + presets.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  sel.addEventListener("change", () => { if (sel.value === "") return; const p = presets[+sel.value]; apply(p); });
+}
+
+/* ---------- RK4 ---------- */
+function rk4(f, y0, t0, t1, n) {
+  const out = [[t0, y0]]; let y = y0, t = t0; const h = (t1 - t0) / n;
+  for (let i = 0; i < n; i++) {
+    const k1 = f(t, y), k2 = f(t + h / 2, y + h / 2 * k1), k3 = f(t + h / 2, y + h / 2 * k2), k4 = f(t + h, y + h * k3);
+    y = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += h; out.push([t, y]);
+  }
+  return out;
+}
+function interpSeries(pts, t) {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (pts[i][0] >= t) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }
+  return pts[pts.length - 1][1];
+}
+
+/* ---------- user expression parser (for given profiles) ---------- */
+function makeExpr(src, varNames, consts) {
+  let s = String(src).replace(/\^/g, "**").replace(/\bln\(/g, "log(");
+  const allowed = new Set(["exp", "log", "sqrt", "sin", "cos", "tan", "pow", "abs", "PI", "E", "tanh", "erf", "erfc", ...varNames, ...Object.keys(consts)]);
+  const ids = s.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+  for (const id of ids) if (!allowed.has(id)) throw new Error(`unknown name "${id}"`);
+  const pre = `const {exp,log,sqrt,sin,cos,tan,pow,abs,PI,E,tanh}=Math;` + Object.entries(consts).map(([k, v]) => `const ${k}=${+v};`).join("");
+  // eslint-disable-next-line no-new-func
+  const fn = new Function(...varNames, "erf", "erfc", pre + `return (${s});`);
+  return (...a) => fn(...a, erf, erfc);
+}
+function parseConsts(src) {
+  const o = {};
+  String(src).split(/[;\n,]+/).forEach(p => { const m = p.match(/^\s*([A-Za-z_]\w*)\s*=\s*([-+0-9.eE]+)\s*$/); if (m) o[m[1]] = parseFloat(m[2]); });
+  return o;
+}
+</script>
+<script>
+const H = v => v.mode === "heat", Ms = v => v.mode === "mass";
+const SPEC = [
+  { group: "Mode" },
+  { id: "mode", type: "select", label: "What is diffusing", options: [["heat", "Heat (semi-infinite solid, Ch. 5)"], ["mass", "Species (transient diffusion, Ch. 14)"]] },
+  { group: "Material", gid: "gm" },
+  { id: "k", tex: "k", unit: "\\text{W/m}\\cdot\\text{K}", val: "10", show: H },
+  { id: "rho", tex: "\\rho", unit: "\\text{kg/m}^3", val: "1000", show: v => H(v) && !v.useAlpha },
+  { id: "cp", tex: "c", unit: "\\text{J/kg}\\cdot\\text{K}", val: "880", show: v => H(v) && !v.useAlpha },
+  { id: "useAlpha", type: "check", tex: "\\text{enter } \\alpha \\text{ directly}", val: false, show: H },
+  { id: "alpha", tex: "\\alpha", unit: "\\text{m}^2/\\text{s}", val: "1.136e-5", show: v => H(v) && v.useAlpha },
+  { id: "Dsrc", type: "select", tex: "D_{AB}\\ \\text{given as}", options: [["direct", "a number"], ["arr", "Arrhenius D₀·exp(−Q/T)"]], show: Ms },
+  { id: "D", tex: "D_{AB}", unit: "\\text{m}^2/\\text{s}", val: "1e-11", show: v => Ms(v) && v.Dsrc === "direct" },
+  { id: "D0", tex: "D_0", unit: "\\text{m}^2/\\text{s}", val: "2e-5", show: v => Ms(v) && v.Dsrc === "arr" },
+  { id: "Qa", tex: "Q\\ (\\text{in } e^{-Q/T})", unit: "\\text{K}", val: "17000", show: v => Ms(v) && v.Dsrc === "arr" },
+  { id: "Tproc", tex: "\\text{process } T", unit: "^\\circ\\text{C}", val: "1000", show: v => Ms(v) && v.Dsrc === "arr" },
+  { id: "Ctot", tex: "C\\ \\text{(total, optional for flux)}", unit: "\\text{kmol/m}^3", val: "0", show: Ms },
+  { group: "Initial & surface condition" },
+  { id: "Ti", tex: "T_i", unit: "^\\circ\\text{C}", val: "10", show: H },
+  { id: "bc", type: "select", tex: "\\text{surface condition}", options: [["ts", "1 · constant surface temperature Ts"], ["flux", "2 · constant surface heat flux q″₀"], ["conv", "3 · convection (h, T∞)"], ["hinf", "h → ∞ (surface jumps to T∞)"]], show: H },
+  { id: "Ts", tex: "T_s", unit: "^\\circ\\text{C}", val: "30", show: v => H(v) && v.bc === "ts" },
+  { id: "q0", tex: "q''_0\\ (+ = \\text{into solid})", unit: "\\text{W/m}^2", val: "500", show: v => H(v) && v.bc === "flux" },
+  { id: "h", tex: "h", unit: "\\text{W/m}^2\\text{K}", val: "25", show: v => H(v) && v.bc === "conv" },
+  { id: "Tinf", tex: "T_\\infty", unit: "^\\circ\\text{C}", val: "50", show: v => H(v) && (v.bc === "conv" || v.bc === "hinf") },
+  { id: "xi", tex: "x_{A,i}\\ \\text{(initial)}", unit: "", val: "0.0008", show: Ms },
+  { id: "bcm", type: "select", tex: "\\text{surface condition}", options: [["fixed", "fixed surface composition"], ["conv", "convection mass transfer h_m"]], show: Ms },
+  { id: "xs", tex: "x_{A,s}\\ \\text{(surface)}", unit: "", val: "0.01", show: v => Ms(v) && v.bcm === "fixed" },
+  { id: "hm", tex: "h_m", unit: "\\text{m/s}", val: "2", show: v => Ms(v) && v.bcm === "conv" },
+  { id: "xinf", tex: "x_{A,\\infty}\\ \\text{(gas side)}", unit: "", val: "0.01", show: v => Ms(v) && v.bcm === "conv" },
+  { group: "Domain & time" },
+  { id: "thick", tex: "\\text{real thickness (0 = truly infinite)}", unit: "\\text{m}", val: "0", help: "Enter the body's thickness/radius to check the semi-infinite assumption" },
+  { id: "xmax", tex: "\\text{depth shown (0 = auto)}", unit: "\\text{m}", val: "0.1" },
+  { id: "tmax", tex: "t_{max}", unit: "\\text{s}", val: "100" },
+  { id: "speed", tex: "\\text{animation length}", unit: "\\text{s}", val: "8" },
+  { group: "Finders" },
+  { id: "xp", tex: "\\text{probe depth } x", unit: "\\text{m}", val: "0.025" },
+  { id: "target", tex: "\\text{time for probe to reach}", unit: "", val: "50", help: "°C in heat mode, composition in mass mode" },
+  { id: "frac", tex: "\\text{depth where } \\tfrac{\\text{value}-\\text{initial}}{\\text{surface}-\\text{initial}} =", unit: "", val: "0.5" },
+];
+const PRESETS = [
+  { name: "HW7 P2a · wall, constant Ts = 30 °C (k = 10, ρ = 1000, c = 880)", v: { mode: "heat", k: 10, rho: 1000, cp: 880, useAlpha: false, Ti: 10, bc: "ts", Ts: 30, thick: 0, xmax: 0.1, tmax: 100, xp: 0, target: 20, frac: 0.5 } },
+  { name: "HW7 P2b · constant flux q″ = 500 W/m²", v: { mode: "heat", k: 10, rho: 1000, cp: 880, useAlpha: false, Ti: 10, bc: "flux", q0: 500, thick: 0, xmax: 0.1, tmax: 100, xp: 0, target: 11, frac: 0.5 } },
+  { name: "HW7 P2c · convection h = 25, T∞ = 50 °C", v: { mode: "heat", k: 10, rho: 1000, cp: 880, useAlpha: false, Ti: 10, bc: "conv", h: 25, Tinf: 50, thick: 0, xmax: 0.1, tmax: 100, xp: 0, target: 13, frac: 0.5 } },
+  { name: "HW7 P5 · thick steel slab, water jets h → ∞ (time to 50 °C at 25 mm)", v: { mode: "heat", k: 50, rho: 7800, cp: 480, useAlpha: false, Ti: 300, bc: "hinf", Tinf: 25, thick: 0, xmax: 0.1, tmax: 3000, xp: 0.025, target: 50, frac: 0.5 } },
+  { name: "HW7 1b · PVC pipe wall 1 m thick, hot air inside, after 1 s", v: { mode: "heat", k: 5, rho: 1, cp: 1000, useAlpha: false, Ti: 20, bc: "conv", h: 100, Tinf: 100, thick: 1, xmax: 0.3, tmax: 1, xp: 1, target: 21, frac: 0.5 } },
+  { name: "2017 Q1 · thick plate heated by air, Ti < T∞ (compare the 3 BCs)", v: { mode: "heat", k: 50, rho: 7800, cp: 480, useAlpha: false, Ti: 20, bc: "conv", h: 200, Tinf: 300, thick: 0, xmax: 0.06, tmax: 300, xp: 0.01, target: 100, frac: 0.5 } },
+  { name: "HW8 P1 · carburizing steel, D = 2e-5·exp(−17000/T), 1000 °C", v: { mode: "mass", Dsrc: "arr", D0: 2e-5, Qa: 17000, Tproc: 1000, Ctot: 0, xi: 0.0008, bcm: "fixed", xs: 0.01, thick: 0, xmax: 0.003, tmax: 36000, xp: 0.0005, target: 0.005, frac: 0.9 } },
+  { name: "2017 Q2b · carbon into an iron sphere r = 1 m (h_m = 2, D = 5e-4), t = 10 s", v: { mode: "mass", Dsrc: "direct", D: 5e-4, Ctot: 0, xi: 0, bcm: "conv", hm: 2, xinf: 1, thick: 1, xmax: 0.3, tmax: 10, xp: 0.01, target: 0.5, frac: 0.5 } },
+];
+
+let M;
+function diffusivity(v) {
+  if (H(v)) return v.useAlpha ? v.alpha : v.k / (v.rho * v.cp);
+  return v.Dsrc === "arr" ? v.D0 * Math.exp(-v.Qa / (v.Tproc + 273.15)) : v.D;
+}
+/* value(x,t) */
+function makeSolution(v, a) {
+  const sq = t => Math.sqrt(a * Math.max(t, 1e-300));
+  if (H(v)) {
+    if (v.bc === "ts" || v.bc === "hinf") { const Ts = v.bc === "ts" ? v.Ts : v.Tinf; return { init: v.Ti, surfFix: Ts, f: (x, t) => Ts + (v.Ti - Ts) * erf(x / (2 * sq(t))), qs: t => v.k * (Ts - v.Ti) / Math.sqrt(Math.PI * a * t) }; }
+    if (v.bc === "flux") return { init: v.Ti, f: (x, t) => v.Ti + 2 * v.q0 * Math.sqrt(a * t / Math.PI) / v.k * Math.exp(-x * x / (4 * a * t)) - v.q0 * x / v.k * erfc(x / (2 * sq(t))), qs: t => v.q0 };
+    const f = (x, t) => { const eta = x / (2 * sq(t)), b = v.h * sq(t) / v.k; return v.Ti + (v.Tinf - v.Ti) * (erfc(eta) - expErfc(v.h * x / v.k + b * b, eta + b)); };
+    return { init: v.Ti, far: v.Tinf, f, qs: t => v.h * (v.Tinf - f(0, t)) };
+  }
+  if (v.bcm === "fixed") { const s = v.xs; return { init: v.xi, surfFix: s, f: (x, t) => s + (v.xi - s) * erf(x / (2 * sq(t))), qs: t => (s - v.xi) / Math.sqrt(Math.PI * a * t) }; }
+  const f = (x, t) => { const eta = x / (2 * sq(t)), b = v.hm * sq(t) / a; return v.xi + (v.xinf - v.xi) * (erfc(eta) - expErfc(v.hm * x / a + b * b, eta + b)); };
+  return { init: v.xi, far: v.xinf, f, qs: t => v.hm * (v.xinf - f(0, t)) / a };
+}
+function model() {
+  const v = readFields(SPEC); showFields(SPEC, v);
+  const a = diffusivity(v); const sol = makeSolution(v, a);
+  const tmax = v.tmax > 0 ? v.tmax : 100;
+  let xmax = v.xmax > 0 ? v.xmax : Math.max(1.4 * 2.3 * Math.sqrt(a * tmax), v.xp * 1.3, 1e-9);
+  const k = H(v) ? v.k : 1; // flux = -k dvalue/dx (mass: units comp*m/s, times C if given)
+  const fluxAt = (x, t) => { const d = Math.max(xmax * 1e-5, 1e-12); const g = (sol.f(x + d, t) - sol.f(Math.max(0, x - d), t)) / (x - d < 0 ? d + x : 2 * d); return -(H(v) ? v.k : a * (v.Ctot > 0 ? v.Ctot : 1)) * g; };
+  // value range
+  let vals = [sol.init]; [0.02, 0.25, 0.5, 1].forEach(fr => vals.push(sol.f(0, tmax * fr)));
+  if (sol.far !== undefined) vals.push(sol.far); if (sol.surfFix !== undefined) vals.push(sol.surfFix);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  M = { v, a, sol, tmax, xmax, fluxAt, lo, hi: hi - lo < 1e-12 ? lo + 1 : hi, unit: H(v) ? "°C" : "", tex: H(v) ? "T" : "x_A" };
+  clock.duration = Math.max(1, v.speed || 8);
+  update(true);
+}
+function curT() { return Math.max(clock.f * M.tmax, M.tmax * 1e-4); }
+function update(full) {
+  const { v, sol, a, tmax, xmax } = M; const t = curT();
+  $("#tnow").innerHTML = texHTML(`t = ${fmt(t, 4)}\\ \\text{s}` + (t > 3600 ? `\\ (${fmt(t / 3600, 3)}\\ \\text{h})` : t > 120 ? `\\ (${fmt(t / 60, 3)}\\ \\text{min})` : ""));
+  const prof = tt => { const p = []; for (let i = 0; i <= 160; i++) { const x = xmax * i / 160; p.push([x, sol.f(x, tt)]); } return p; };
+  const Y = M.tex;
+  P1.setLabels(`x\\ (\\text{m})`, H(v) ? "T\\ (^\\circ\\text{C})" : "x_A");
+  const hl = [{ y: sol.init, text: H(v) ? "Ti" : "initial" }]; if (sol.surfFix !== undefined) hl.push({ y: sol.surfFix, text: "surface", color: COL.hot }); if (sol.far !== undefined) hl.push({ y: sol.far, text: H(v) ? "T∞" : "gas", color: COL.fluid });
+  const dp = 2.3 * Math.sqrt(a * t);
+  const vl = [{ x: dp, text: "δp", color: "#9fb0c0" }]; if (v.xp > 0) vl.push({ x: v.xp, text: "probe", color: COL.mass }); if (v.thick > 0 && v.thick <= xmax) vl.push({ x: v.thick, text: "far side", color: "#e6edf3", dash: [] , width: 2});
+  P1.draw({ series: [{ pts: prof(t / 4), color: H(v) ? "#f3a59a" : "#a9dcbf", label: "t/4" }, { pts: prof(t / 2), color: H(v) ? "#e0614f" : "#5fbf88", label: "t/2" }, { pts: prof(t), color: H(v) ? COL.hot : COL.mass, width: 3, label: "t" }], hlines: hl, vlines: vl, xmin: 0, xmax, ymin: M.lo, ymax: M.hi, marks: v.xp >= 0 ? [{ x: v.xp, y: sol.f(v.xp, t), color: COL.mass }] : [] });
+  const ts = [], qs = []; for (let i = 1; i <= 200; i++) { const tt = tmax * i / 200; ts.push([tt, sol.f(0, tt)]); qs.push([tt, sol.qs(tt) * (Ms(v) && v.Ctot > 0 ? v.Ctot * a : (Ms(v) ? a : 1))]); }
+  P2.setLabels("t\\ (\\text{s})", H(v) ? "T_s\\ (^\\circ\\text{C})" : "x_{A,s}");
+  P2.draw({ series: [{ pts: ts, color: H(v) ? COL.hot : COL.mass }], vlines: [{ x: t, color: "#e6edf3" }], xmin: 0, xmax: tmax, hlines: sol.far !== undefined ? [{ y: sol.far, text: H(v) ? "T∞" : "gas" }] : [] });
+  P3.setLabels("t\\ (\\text{s})", H(v) ? "q''_s\\ (\\text{W/m}^2)" : (v.Ctot > 0 ? "N''_{A,s}\\ (\\text{kmol/m}^2\\text{s})" : "D_{AB}\\,\\partial x_A/\\partial x|_0\\ (\\text{m/s})"));
+  const qv = qs.map(p => p[1]).filter(Number.isFinite); const qhi = Math.max(...qv.slice(Math.floor(qv.length * 0.05)));
+  P3.draw({ series: [{ pts: qs, color: COL.hot }], vlines: [{ x: t, color: "#e6edf3" }], xmin: 0, xmax: tmax, ymax: qhi * 1.4 > 0 ? qhi * 1.4 : undefined, ymin: Math.min(0, ...qv.slice(5)) });
+  if (full || (update._n = (update._n || 0) + 1) % 8 === 0) readouts(t);
+  picture(t);
+}
+function readouts(t) {
+  const { v, a, sol } = M; const out = [];
+  if (H(v)) out.push({ h: "Material" }, { tex: `\\alpha = ${v.useAlpha ? "" : "\\dfrac{k}{\\rho c} = "}${fmt(a)}\\ \\text{m}^2/\\text{s}` });
+  else out.push({ h: "Diffusivity" }, { tex: v.Dsrc === "arr" ? `D_{AB} = D_0 e^{-Q/T} = ${fmt(v.D0)}\\,e^{-${fmt(v.Qa)}/${fmt(v.Tproc + 273.15)}} = ${fmt(a)}\\ \\text{m}^2/\\text{s}` : `D_{AB} = ${fmt(a)}\\ \\text{m}^2/\\text{s}` });
+  out.push({ h: "Which equation" });
+  if (H(v)) {
+    if (v.bc === "ts" || v.bc === "hinf") out.push({ tex: `\\dfrac{T - T_s}{T_i - T_s} = \\operatorname{erf}\\!\\Big(\\dfrac{x}{2\\sqrt{\\alpha t}}\\Big),\\quad q''_s = \\dfrac{k(T_s - T_i)}{\\sqrt{\\pi\\alpha t}}`, eq: "[7]" });
+    if (v.bc === "hinf") out.push({ note: "h → ∞ means the surface instantly equals T∞, so this is case 1 with Ts = T∞." });
+    if (v.bc === "flux") out.push({ tex: `T - T_i = \\dfrac{2q''_0\\sqrt{\\alpha t/\\pi}}{k}e^{-x^2/4\\alpha t} - \\dfrac{q''_0x}{k}\\operatorname{erfc}\\!\\Big(\\dfrac{x}{2\\sqrt{\\alpha t}}\\Big)` });
+    if (v.bc === "conv") out.push({ tex: `\\dfrac{T - T_i}{T_\\infty - T_i} = \\operatorname{erfc}(\\eta) - e^{\\frac{hx}{k} + \\frac{h^2\\alpha t}{k^2}}\\operatorname{erfc}\\!\\Big(\\eta + \\dfrac{h\\sqrt{\\alpha t}}{k}\\Big)` });
+    if (v.bc !== "ts" && v.bc !== "hinf") out.push({ note: "Exam: you only need the shape of this case (Recipes sheet, back). Formula shown for checking." });
+  } else {
+    if (v.bcm === "fixed") out.push({ tex: `\\dfrac{x_A - x_{A,s}}{x_{A,i} - x_{A,s}} = \\operatorname{erf}\\!\\Big(\\dfrac{x}{2\\sqrt{D_{AB}t}}\\Big)`, eq: "[15]" });
+    else out.push({ tex: `\\text{heat case 3 with } h \\to h_m,\\ k,\\alpha \\to D_{AB}:\\ Bi_m\\text{-type term } \\tfrac{h_m x}{D_{AB}}`, eq: "[15]" });
+  }
+  out.push({ h: "At the current time" });
+  const dp = 2.3 * Math.sqrt(a * t), eta = v.xp / (2 * Math.sqrt(a * t));
+  out.push({ tex: `\\eta = \\dfrac{x}{2\\sqrt{${H(v) ? "\\alpha" : "D_{AB}"} t}} = ${fmt(eta)}\\ \\ (\\text{at probe } x = ${fmt(v.xp)}\\ \\text{m})` });
+  out.push({ tex: `${M.tex}(x_{probe}, t) = ${fmt(sol.f(v.xp, t), 5)}${H(v) ? "\\ ^\\circ\\text{C}" : ""},\\qquad ${M.tex}_s(t) = ${fmt(sol.f(0, t), 5)}${H(v) ? "\\ ^\\circ\\text{C}" : ""}` });
+  if (H(v)) out.push({ tex: `q''_s(t) = ${fmt(sol.qs(t))}\\ \\text{W/m}^2,\\quad q''(x_{probe}) = ${fmt(M.fluxAt(v.xp, t))}\\ \\text{W/m}^2` });
+  else if (v.Ctot > 0) out.push({ tex: `N''_{A,s} = ${fmt(sol.qs(t) * v.Ctot * a)}\\ \\text{kmol/m}^2\\text{s}` });
+  out.push({ tex: `\\delta_p \\approx 2.3\\sqrt{${H(v) ? "\\alpha" : "D_{AB}"} t} = ${fmt(dp)}\\ \\text{m}` });
+  if (v.thick > 0) {
+    const Fo = a * t / v.thick ** 2;
+    out.push({ tex: `Fo${H(v) ? "" : "_m"} = \\dfrac{${H(v) ? "\\alpha" : "D_{AB}"} t}{L^2} = ${fmt(Fo)}\\ \\ (L = ${fmt(v.thick)}\\ \\text{m})` });
+    out.push({ ok: dp < v.thick, tex: dp < v.thick ? `\\delta_p < L \\Rightarrow \\text{heat/species hasn't reached the far side: semi-infinite is valid}` : `\\delta_p > L \\Rightarrow \\text{semi-infinite NOT valid: use one-term / lumped / computational}` });
+    if (H(v) && v.bc === "conv") { const Bi = v.h * v.thick / v.k; out.push({ tex: `Bi = \\dfrac{hL}{k} = ${fmt(Bi)}` }); }
+    if (Ms(v) && v.bcm === "conv") { const Bim = v.hm * v.thick / a; out.push({ tex: `Bi_m = \\dfrac{h_mL}{D_{AB}} = ${fmt(Bim)}` }); }
+  } else out.push({ note: "Enter the real thickness (or radius) to test the semi-infinite assumption." });
+  setReadout($("#ro1"), out);
+  // finders
+  const o2 = [];
+  const g = tt => sol.f(v.xp, tt) - v.target; let tt = NaN;
+  { let prev = g(1e-6), tp = 1e-6; for (let i = 1; i <= 400; i++) { const t1 = 1e-6 * Math.pow(10, i * 0.04); const c = g(t1); if (prev * c <= 0) { tt = bisect(g, tp, t1); break; } prev = c; tp = t1; } }
+  o2.push({ h: "Time for the probe to reach the target" });
+  o2.push({ tex: Number.isFinite(tt) ? `${M.tex}(${fmt(v.xp)}\\ \\text{m}, t) = ${fmt(v.target)}\\ \\text{at}\\ t = ${fmt(tt)}\\ \\text{s}${tt > 3600 ? `\\ (${fmt(tt / 3600, 3)}\\ \\text{h})` : tt > 120 ? `\\ (${fmt(tt / 60, 3)}\\ \\text{min})` : ""}` : `\\text{target not reached at that depth}` });
+  if (H(v) && (v.bc === "ts" || v.bc === "hinf")) { const Ts = v.bc === "ts" ? v.Ts : v.Tinf; const r = (v.target - Ts) / (v.Ti - Ts); out; o2.push({ tex: `\\text{by hand: } \\operatorname{erf}(\\eta) = \\dfrac{${fmt(v.target)} - ${fmt(Ts)}}{${fmt(v.Ti)} - ${fmt(Ts)}} = ${fmt(r, 4)} \\Rightarrow \\eta = ${fmt(erfinv(r), 4)}` }, { tex: `t = \\dfrac{1}{\\alpha}\\Big(\\dfrac{x}{2\\eta}\\Big)^2` }); }
+  o2.push({ h: "Penetration depth for a chosen fraction" });
+  let xd = NaN;
+  if ((H(v) && (v.bc === "ts" || v.bc === "hinf")) || (Ms(v) && v.bcm === "fixed")) {
+    const eta = erfinv(1 - v.frac); xd = 2 * eta * Math.sqrt(a * t);
+    o2.push({ tex: `\\operatorname{erfc}(\\eta) = ${fmt(v.frac)} \\Rightarrow \\operatorname{erf}(\\eta) = ${fmt(1 - v.frac)} \\Rightarrow \\eta = ${fmt(eta, 4)}` });
+    o2.push({ tex: `x = 2\\eta\\sqrt{${H(v) ? "\\alpha" : "D_{AB}"} t} = ${fmt(xd)}\\ \\text{m}`, eq: H(v) ? "[7]" : "[15]" });
+  } else {
+    const surf = sol.f(0, t); const gx = x => (sol.f(x, t) - sol.init) / (surf - sol.init) - v.frac; xd = bisect(gx, 0, M.xmax * 20);
+    o2.push({ tex: `\\text{depth where fraction} = ${fmt(v.frac)}:\\ x = ${fmt(xd)}\\ \\text{m}\\ (\\text{relative to current surface value})` });
+  }
+  setReadout($("#ro2"), o2);
+}
+function picture(t) {
+  const { ctx, W, H: Hh } = setupCanvas($("#pic")); const { v, sol, xmax } = M; const ph = clock.phase || 0;
+  ctx.clearRect(0, 0, W, Hh);
+  const xL = 150, xR = W - 110, yT = 40, yB = Hh - 60; const X = x => xL + x / xmax * (xR - xL);
+  const norm = val => (val - M.lo) / (M.hi - M.lo);
+  // fluid / gas
+  ctx.fillStyle = H(v) ? "#14273d" : "#13261c"; ctx.fillRect(0, yT, xL, yB - yT);
+  const bcText = H(v) ? ({ ts: `surface held at Ts = ${fmtPlain(v.Ts)} °C`, flux: `heat flux q″₀ = ${fmtPlain(v.q0)} W/m²`, conv: `fluid h = ${fmtPlain(v.h)}, T∞ = ${fmtPlain(v.Tinf)} °C`, hinf: `h → ∞, T∞ = ${fmtPlain(v.Tinf)} °C` })[v.bc] : (v.bcm === "fixed" ? `gas keeps surface at x_A,s = ${fmtPlain(v.xs)}` : `gas: h_m = ${fmtPlain(v.hm)} m/s, x_A,∞ = ${fmtPlain(v.xinf)}`);
+  label(ctx, bcText, 10, yT - 16, H(v) ? COL.fluid : COL.mass, "left", "bold 13px system-ui");
+  label(ctx, H(v) ? "solid →  (extends to x → ∞)" : "solid (e.g. steel) →", xR, yT - 16, COL.ink, "right");
+  if (H(v)) {
+    const n = 220; for (let i = 0; i < n; i++) { const x = xmax * (i + 0.5) / n; ctx.fillStyle = cmap(norm(sol.f(x, t))); ctx.fillRect(X(xmax * i / n), yT, (xR - xL) / n + 0.8, yB - yT); }
+    if (v.bc === "flux") { hatch(ctx, xL - 26, yT, 26, yB - yT, "#ff8a80"); label(ctx, "heater", xL - 13, yB + 12, "#ff8a80"); }
+    colorBar(ctx, W - 60, yT + 20, 16, yB - yT - 40, M.lo, M.hi);
+  } else {
+    ctx.fillStyle = "#2b333d"; ctx.fillRect(xL, yT, xR - xL, yB - yT);
+    // dots: deterministic pseudo-random
+    if (!picture.pts) { picture.pts = []; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 2600; i++) picture.pts.push([r(), r(), r()]); }
+    const lo = Math.min(M.lo, 0), span = M.hi - lo;
+    picture.pts.forEach(([px, py, u]) => { const x = px * xmax; const fr = (sol.f(x, t) - lo) / span; if (u < 0.04 + 0.9 * fr) { ctx.fillStyle = COL.mass; ctx.beginPath(); ctx.arc(X(x), yT + py * (yB - yT), 2.2, 0, 7); ctx.fill(); } });
+    // gas side dots
+    const gfr = ((v.bcm === "fixed" ? v.xs : v.xinf) - lo) / span; picture.pts.slice(0, 500).forEach(([px, py, u]) => { if (u < 0.04 + 0.9 * gfr) { ctx.fillStyle = COL.mass; ctx.beginPath(); ctx.arc(px * (xL - 8) + 4, yT + py * (yB - yT), 2.2, 0, 7); ctx.fill(); } });
+  }
+  ctx.strokeStyle = "#c9d4df"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xL, yT); ctx.lineTo(xL, yB); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeRect(xL, yT, xR - xL, yB - yT);
+  // flux arrows: local magnitude
+  const qref = Math.max(1e-30, ...[0.01, 0.03, 0.1].map(fr => Math.abs(M.fluxAt(0, M.tmax * fr))), Math.abs(M.fluxAt(0, t)));
+  const paths = []; const rows = 6, seg = (xR - xL) / 7;
+  for (let r = 0; r < rows; r++) for (let s2 = 0; s2 < 7; s2++) {
+    const x0 = xmax * (s2 + 0.5) / 7; const q = M.fluxAt(x0, t); const mag = Math.min(1, Math.abs(q) / qref);
+    const y = yT + (r + 0.5) * (yB - yT) / rows; const sgn = q >= 0 ? 1 : -1;
+    paths.push({ x0: sgn > 0 ? X(xmax * s2 / 7) : X(xmax * (s2 + 1) / 7), y0: y, dx: sgn, dy: 0, len: seg, mag, color: H(v) ? "#ff9a8a" : "#7ee2a8", spacing: 28 - 10 * mag });
+  }
+  // arrows in the fluid toward/away surface
+  const qs = H(v) ? sol.qs(t) : sol.qs(t);
+  for (let r = 0; r < rows; r++) { const y = yT + (r + 0.5) * (yB - yT) / rows; const sgn = qs >= 0 ? 1 : -1; paths.push({ x0: sgn > 0 ? 20 : xL - 6, y0: y, dx: sgn, dy: 0, len: xL - 30, mag: Math.min(1, Math.abs(qs * (H(v) ? 1 : 1)) / (H(v) ? qref : qref / (v.Ctot > 0 ? v.Ctot * M.a : M.a))), color: H(v) ? COL.hot : COL.mass, spacing: 26 }); }
+  drawFluxPaths(ctx, paths, ph);
+  // delta_p & far side
+  const dp = 2.3 * Math.sqrt(M.a * t); if (dp < xmax) { ctx.setLineDash([6, 4]); ctx.strokeStyle = "#e6edf3"; ctx.beginPath(); ctx.moveTo(X(dp), yT); ctx.lineTo(X(dp), yB); ctx.stroke(); ctx.setLineDash([]); label(ctx, `δp = 2.3√(${H(v) ? "αt" : "Dt"}) = ${fmtPlain(dp)} m`, X(dp) + 4, yB + 14, "#e6edf3", "left"); }
+  if (v.thick > 0 && v.thick <= xmax) { ctx.fillStyle = "#c9d4df"; ctx.fillRect(X(v.thick) - 2, yT, 4, yB - yT); label(ctx, "real far side", X(v.thick), yT - 6); if (dp > v.thick) label(ctx, "⚠ heat/species has reached the far side: not semi-infinite", (xL + xR) / 2, yB + 34, "#ff6b6b", "center", "bold 13px system-ui"); }
+  if (v.xp > 0 && v.xp <= xmax) { ctx.strokeStyle = COL.mass; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(v.xp), yB); ctx.lineTo(X(v.xp), yB + 8); ctx.stroke(); ctx.lineWidth = 1; label(ctx, "probe", X(v.xp), yB + 48, COL.mass); }
+  label(ctx, "x = 0", xL, yB + 14);
+  label(ctx, `surface: ${M.tex === "T" ? "Ts" : "x_A,s"} = ${fmtPlain(sol.f(0, t), 4)} ${M.unit}`, xL - 8, yB + 32, COL.ink, "right", "bold 12px system-ui");
+}
+buildFields($("#fields"), SPEC, model);
+const P1 = new Plot($("#p1"), { xlabel: "x\\ (\\text{m})", ylabel: "T" });
+const P2 = new Plot($("#p2"), { xlabel: "t", ylabel: "T_s", height: 200 });
+const P3 = new Plot($("#p3"), { xlabel: "t", ylabel: "q_s", height: 200 });
+const clock = new Clock($("#tslider"), $("#play"), () => { if (M) update(false); });
+buildPresets($("#preset"), PRESETS, p => { setFields(p.v); model(); });
+setFields(PRESETS[3].v); $("#preset").value = "3"; clock.set(0.6);
+model();
+window.addEventListener("resize", () => update(true));
+</script>
+</body></html>

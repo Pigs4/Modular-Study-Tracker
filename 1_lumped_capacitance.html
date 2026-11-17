@@ -1,0 +1,826 @@
+<!doctype html><html><head><title>Sim 1 · Lumped Capacitance & Internal Profiles</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6edf3;background:#0d1117}
+header{background:#10243a;border-bottom:1px solid #1f3a57;color:#e6edf3;padding:10px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .sub{opacity:.8;font-size:13px}
+header a{color:#8fc3ff;text-decoration:none}
+header a:hover{text-decoration:underline}
+.wrap{display:grid;grid-template-columns:360px 1fr;gap:14px;padding:14px;align-items:start}
+aside{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 12px;max-height:calc(100vh - 80px);overflow:auto;position:sticky;top:10px}
+main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 12px}
+.card h2{font-size:14px;margin:0 0 6px;color:#8fc3ff}
+.grp{margin:12px 0 4px;padding-top:8px;border-top:1px solid #30363d;font-weight:600;color:#8fc3ff;font-size:13px}
+.grp:first-child{border-top:none;margin-top:0}
+.fld{display:grid;grid-template-columns:1fr 110px 74px;align-items:center;gap:6px;margin:3px 0;font-size:13px}
+.fld input[type=text]{width:100%;padding:3px 6px;border:1px solid #30363d;border-radius:4px;font:13px ui-monospace,Menlo,monospace;background:#0d1117;color:#e6edf3}
+.fld input[type=text]:focus{outline:1px solid #58a6ff;border-color:#58a6ff}
+.fld input.bad{background:#3a1515;border-color:#f85149}
+.fld select{grid-column:2 / span 2;padding:3px;border:1px solid #30363d;border-radius:4px;font-size:13px;background:#0d1117;color:#e6edf3}
+.fld.chk{grid-template-columns:20px 1fr}
+.fld.txt{grid-template-columns:1fr}
+.fld.txt input{font-size:13px}
+input[type=checkbox]{accent-color:#58a6ff}
+input[type=range]{accent-color:#58a6ff}
+.fu{color:#9fb0c0;font-size:12px}
+.ft .katex{font-size:1.02em}
+.presets select{width:100%;padding:5px;border:1px solid #58a6ff;border-radius:4px;font-size:13px;margin-bottom:6px;background:#0d1117;color:#e6edf3}
+.picture{position:relative}
+.picture canvas{width:100%;height:440px;display:block}
+.timebar{display:flex;align-items:center;gap:10px;margin-top:6px}
+.timebar input[type=range]{flex:1}
+.timebar button{padding:4px 12px;border:1px solid #58a6ff;background:#1f6feb;color:#fff;border-radius:4px;cursor:pointer}
+.timebar .tnow{min-width:170px;text-align:right}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.plot{position:relative;width:100%}
+.plot canvas{position:absolute;left:18px;top:0;width:calc(100% - 18px);height:calc(100% - 18px)}
+.pl-x{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:13px}
+.pl-y{position:absolute;left:-2px;top:45%;transform:rotate(-90deg) translateX(-50%);transform-origin:left top;font-size:13px;white-space:nowrap}
+.pl-leg{width:max-content;position:absolute;right:20px;top:6px;background:rgba(22,27,34,.92);border:1px solid #30363d;font-size:12px;display:flex;flex-direction:column;gap:1px;padding:2px 6px;border-radius:4px}
+.pl-leg > span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pl-leg i{display:inline-block;width:22px}
+.pl-leg .katex,.pl-leg .katex *{white-space:nowrap}
+.ro{padding:2px 0;font-size:14px}
+.roh{font-weight:600;color:#8fc3ff;margin-top:8px;border-top:1px solid #30363d;padding-top:6px}
+.roh:first-child{border-top:none;margin-top:0;padding-top:0}
+.eqref{margin-left:8px;font-size:11px;background:#1f3550;color:#9cc8ff;border-radius:3px;padding:1px 5px}
+.verdict{margin:5px 0;padding:5px 8px;border-radius:5px;font-size:14px}
+.verdict.ok{background:#12261a;border:1px solid #2ea043}
+.verdict.bad{background:#2a1414;border:1px solid #f85149}
+.note{font-size:12px;color:#9fb0c0;margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{padding:4px 10px;border:1px solid #58a6ff;background:transparent;color:#8fc3ff;border-radius:4px;cursor:pointer;font-size:13px}
+.err{color:#ff7b72;font-size:12px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#30363d;border-radius:5px}::-webkit-scrollbar-track{background:#0d1117}
+</style></head>
+<body>
+<header><a href="index.html">← all simulators</a><h1>Sim 1 · Lumped capacitance (Ch. 5, packet [1]–[6])</h1><span class="sub">Change any condition. The picture, plots, and numbers update live. Press ▶ to animate.</span></header>
+<div class="wrap">
+<aside>
+  <div class="presets"><select id="preset"></select></div>
+  <div id="fields"></div>
+</aside>
+<main>
+  <div class="card picture">
+    <canvas id="pic"></canvas>
+    <div class="timebar"><button id="play">▶ Play</button><input type="range" id="tslider" min="0" max="1000" value="0"><span class="tnow" id="tnow"></span></div>
+  </div>
+  <div class="plots">
+    <div class="card"><h2>Temperature vs. time</h2><div id="p1"></div></div>
+    <div class="card"><h2>Temperature profile inside the body at the current time</h2><div id="p2"></div></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h2>Numbers</h2><div id="ro1"></div></div>
+    <div class="card"><h2>If lumped is not valid: exact & one-term solution</h2><div id="ro2"></div></div>
+  </div>
+</main>
+</div>
+<script>/* ===== MSE 3210 simulators: shared toolkit ===== */
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const SIGMA = 5.67e-8, RU = 8.314; // RU in kJ/kmol·K == J/mol·K ; for kmol use 8314 J/kmol·K
+const RU_J_KMOL = 8314;
+
+/* ---------- number formatting ---------- */
+function fmt(x, sig = 4) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "—";
+  if (!Number.isFinite(x)) return x > 0 ? "\\infty" : "-\\infty";
+  if (x === 0) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e5 || a < 1e-3) {
+    const e = Math.floor(Math.log10(a));
+    let m = x / Math.pow(10, e);
+    let ms = (+m.toPrecision(sig)).toString();
+    if (ms === "10" || ms === "-10") { ms = ms.replace("10", "1"); return `${ms}\\times10^{${e + 1}}`; }
+    return `${ms}\\times10^{${e}}`;
+  }
+  return (+x.toPrecision(sig)).toString();
+}
+function fmtPlain(x, sig = 3) {
+  if (!Number.isFinite(x)) return "–";
+  if (x === 0) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e5 || a < 1e-3) return x.toExponential(sig - 1);
+  return (+x.toPrecision(sig)).toString();
+}
+
+/* ---------- KaTeX helpers ---------- */
+function tex(el, s, display = false) {
+  if (typeof el === "string") el = $(el);
+  if (!el) return;
+  try { katex.render(s, el, { displayMode: display, throwOnError: false }); }
+  catch (e) { el.textContent = s; }
+}
+function texHTML(s, display = false) {
+  try { return katex.renderToString(s, { displayMode: display, throwOnError: false }); }
+  catch (e) { return s; }
+}
+/* render every element with data-tex attribute */
+function renderStaticTex(root = document) {
+  $$("[data-tex]", root).forEach(el => tex(el, el.getAttribute("data-tex"), el.hasAttribute("data-display")));
+}
+
+/* ---------- special functions ---------- */
+function erfc(x) { // Numerical Recipes erfcc, rel err < 1.2e-7
+  const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+  const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+    t * (-0.82215223 + t * 0.17087277)))))))));
+  return x >= 0 ? r : 2 - r;
+}
+function erf(x) { return 1 - erfc(x); }
+/* exp(a)*erfc(b), stable for large b */
+function expErfc(a, b) {
+  if (b < 4) return Math.exp(a) * erfc(b);
+  const z = b, t = 1 / (1 + 0.5 * z);
+  const poly = -1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+    t * (-0.82215223 + t * 0.17087277))))))));
+  return t * Math.exp(a - z * z + poly);
+}
+function erfinv(y) { // Newton on erf
+  if (y <= -1) return -Infinity; if (y >= 1) return Infinity;
+  let x = 0;
+  const a = 0.147, ln = Math.log(1 - y * y);
+  x = Math.sign(y) * Math.sqrt(Math.sqrt((2 / (Math.PI * a) + ln / 2) ** 2 - ln / a) - (2 / (Math.PI * a) + ln / 2));
+  for (let i = 0; i < 4; i++) x -= (erf(x) - y) / (2 / Math.sqrt(Math.PI) * Math.exp(-x * x));
+  return x;
+}
+function besselJ0(x) {
+  const ax = Math.abs(x);
+  if (ax < 8) {
+    const y = x * x;
+    const a1 = 57568490574.0 + y * (-13362590354.0 + y * (651619640.7 + y * (-11214424.18 + y * (77392.33017 + y * (-184.9052456)))));
+    const a2 = 57568490411.0 + y * (1029532985.0 + y * (9494680.718 + y * (59272.64853 + y * (267.8532712 + y))));
+    return a1 / a2;
+  }
+  const z = 8 / ax, y = z * z, xx = ax - 0.785398164;
+  const a1 = 1 + y * (-0.1098628627e-2 + y * (0.2734510407e-4 + y * (-0.2073370639e-5 + y * 0.2093887211e-6)));
+  const a2 = -0.1562499995e-1 + y * (0.1430488765e-3 + y * (-0.6911147651e-5 + y * (0.7621095161e-6 - y * 0.934935152e-7)));
+  return Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * a1 - z * Math.sin(xx) * a2);
+}
+function besselJ1(x) {
+  const ax = Math.abs(x);
+  if (ax < 8) {
+    const y = x * x;
+    const a1 = x * (72362614232.0 + y * (-7895059235.0 + y * (242396853.1 + y * (-2972611.439 + y * (15704.48260 + y * (-30.16036606))))));
+    const a2 = 144725228442.0 + y * (2300535178.0 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y))));
+    return a1 / a2;
+  }
+  const z = 8 / ax, y = z * z, xx = ax - 2.356194491;
+  const a1 = 1 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * (-0.240337019e-6))));
+  const a2 = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
+  const ans = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * a1 - z * Math.sin(xx) * a2);
+  return x < 0 ? -ans : ans;
+}
+/* first n roots of f on (0, ∞) by scanning */
+function findRoots(f, n, step = 0.002) {
+  const roots = []; let a = 1e-9, fa = f(a);
+  for (let x = step; roots.length < n && x < 2000; x += step) {
+    const fb = f(x);
+    if (fa === 0) { roots.push(a); }
+    else if (fa * fb < 0) {
+      let lo = a, hi = x, flo = fa;
+      for (let i = 0; i < 60; i++) { const m = 0.5 * (lo + hi), fm = f(m); if (flo * fm <= 0) hi = m; else { lo = m; flo = fm; } }
+      roots.push(0.5 * (lo + hi));
+    }
+    a = x; fa = fb;
+  }
+  return roots;
+}
+function bisect(f, lo, hi, it = 80) {
+  let flo = f(lo), fhi = f(hi);
+  if (!(flo * fhi <= 0)) return NaN;
+  for (let i = 0; i < it; i++) { const m = 0.5 * (lo + hi), fm = f(m); if (flo * fm <= 0) { hi = m; fhi = fm; } else { lo = m; flo = fm; } }
+  return 0.5 * (lo + hi);
+}
+/* integral on [0,L] with x = L s^2 substitution (handles 1/sqrt(x) at 0) */
+function integrate0L(f, L, n = 400) {
+  let sum = 0; const h = 1 / n;
+  for (let i = 0; i <= n; i++) {
+    const s = i * h, w = (i === 0 || i === n) ? 1 : (i % 2 ? 4 : 2);
+    const x = L * s * s; let v = f(Math.max(x, 1e-12 * L)) * 2 * L * s;
+    if (!Number.isFinite(v)) v = 0;
+    sum += w * v;
+  }
+  return sum * h / 3;
+}
+
+/* ---------- colours ---------- */
+const CMAP = [[44, 123, 182], [171, 217, 233], [255, 255, 191], [253, 174, 97], [215, 25, 28]];
+function cmap(f) {
+  f = Math.max(0, Math.min(1, f)); const p = f * (CMAP.length - 1), i = Math.min(Math.floor(p), CMAP.length - 2), r = p - i;
+  const c = CMAP[i].map((v, k) => Math.round(v + (CMAP[i + 1][k] - v) * r));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+const COL = { hot: "#ff6b5b", fluid: "#6aa8f0", rad: "#ffa94d", mass: "#4cd08a", mass2: "#c58af0", solid: "#3a4552", ink: "#dfe7ef", grid: "#2a3644", hd: "#8fc3ff" };
+
+/* ---------- canvas helpers ---------- */
+function setupCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  cv.width = Math.max(10, Math.round(r.width * dpr)); cv.height = Math.max(10, Math.round(r.height * dpr));
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: r.height };
+}
+function arrow(ctx, x, y, dx, dy, color, head = 6, width = 2, alpha = 1) {
+  const L = Math.hypot(dx, dy); if (L < 0.5) return;
+  const ux = dx / L, uy = dy / L;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux * head * 0.8, y + dy - uy * head * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + dx, y + dy);
+  ctx.lineTo(x + dx - ux * head - uy * head * 0.5, y + dy - uy * head + ux * head * 0.5);
+  ctx.lineTo(x + dx - ux * head + uy * head * 0.5, y + dy - uy * head - ux * head * 0.5);
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function zigArrow(ctx, x, y, dx, dy, color, alpha = 1) {
+  const L = Math.hypot(dx, dy); if (L < 2) return; const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, y);
+  const seg = 4, n = Math.floor((L - 6) / seg);
+  for (let i = 1; i <= n; i++) { const s = i * seg, o = (i % 2 ? 3 : -3); ctx.lineTo(x + ux * s + nx * o, y + uy * s + ny * o); }
+  ctx.lineTo(x + ux * (L - 6), y + uy * (L - 6)); ctx.stroke(); ctx.restore();
+  arrow(ctx, x + ux * (L - 7), y + uy * (L - 7), ux * 7, uy * 7, color, 6, 1.8, alpha);
+}
+function hatch(ctx, x, y, w, h, color = "#9fb0c0", gap = 6) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = color; ctx.lineWidth = 1;
+  for (let s = -h; s < w + h; s += gap) { ctx.beginPath(); ctx.moveTo(x + s, y + h); ctx.lineTo(x + s + h, y); ctx.stroke(); }
+  ctx.restore(); ctx.strokeStyle = color; ctx.strokeRect(x, y, w, h);
+}
+function label(ctx, s, x, y, color = COL.ink, align = "center", font = "12px system-ui") {
+  ctx.save(); ctx.fillStyle = color; ctx.font = font; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); ctx.restore();
+}
+function colorBar(ctx, x, y, w, h, tmin, tmax, title = "T (°C)") {
+  for (let i = 0; i < h; i++) { ctx.fillStyle = cmap(1 - i / h); ctx.fillRect(x, y + i, w, 1.2); }
+  ctx.strokeStyle = "#9fb0c0"; ctx.strokeRect(x, y, w, h);
+  label(ctx, fmtPlain(tmax), x + w + 4, y + 4, COL.ink, "left", "11px system-ui");
+  label(ctx, fmtPlain(tmin), x + w + 4, y + h - 4, COL.ink, "left", "11px system-ui");
+  label(ctx, title, x + w / 2, y - 10, COL.ink, "center", "11px system-ui");
+}
+
+/* ---------- plots with KaTeX axis labels ---------- */
+function niceTicks(lo, hi, n = 5) {
+  if (!(hi > lo)) { hi = lo + 1; }
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const err = step0 / mag; const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) t.push(Math.abs(v) < step * 1e-6 ? 0 : +v.toPrecision(12));
+  return t;
+}
+class Plot {
+  constructor(host, { xlabel = "x", ylabel = "y", height = 230 } = {}) {
+    host.classList.add("plot"); host.style.height = height + "px";
+    host.innerHTML = `<canvas></canvas><div class="pl-y"></div><div class="pl-x"></div><div class="pl-leg"></div>`;
+    this.host = host; this.cv = $("canvas", host); this.xl = $(".pl-x", host); this.yl = $(".pl-y", host); this.leg = $(".pl-leg", host);
+    this.setLabels(xlabel, ylabel);
+  }
+  setLabels(x, y) { if (x !== this._x) { tex(this.xl, x); this._x = x; } if (y !== this._y) { tex(this.yl, y); this._y = y; } }
+  draw(o) {
+    const { ctx, W, H } = setupCanvas(this.cv);
+    const m = { l: 58, r: 14, t: 10, b: 34 }; const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    let xs = [], ys = [];
+    (o.series || []).forEach(s => s.pts.forEach(p => { if (Number.isFinite(p[0]) && Number.isFinite(p[1])) { xs.push(p[0]); ys.push(p[1]); } }));
+    (o.hlines || []).forEach(h => Number.isFinite(h.y) && ys.push(h.y));
+    let xmin = o.xmin ?? Math.min(...xs), xmax = o.xmax ?? Math.max(...xs), ymin = o.ymin ?? Math.min(...ys), ymax = o.ymax ?? Math.max(...ys);
+    if (!Number.isFinite(xmin)) { xmin = 0; xmax = 1; } if (!Number.isFinite(ymin)) { ymin = 0; ymax = 1; }
+    if (ymax - ymin < 1e-12 * Math.max(1, Math.abs(ymax))) { ymin -= 1; ymax += 1; }
+    if (o.ypad !== false) { const p = (ymax - ymin) * 0.06; if (o.ymin === undefined) ymin -= p; if (o.ymax === undefined) ymax += p; }
+    const X = v => m.l + (v - xmin) / (xmax - xmin) * pw, Y = v => m.t + ph - (v - ymin) / (ymax - ymin) * ph;
+    this.X = X; this.Y = Y; this.box = { m, pw, ph, xmin, xmax, ymin, ymax };
+    ctx.clearRect(0, 0, W, H); ctx.font = "11px system-ui"; ctx.fillStyle = "#9fb0c0";
+    niceTicks(xmin, xmax, Math.max(3, Math.floor(pw / 70))).forEach(t => { const x = X(t); ctx.strokeStyle = COL.grid; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke(); ctx.textAlign = "center"; ctx.fillText(fmtPlain(t), x, m.t + ph + 13); });
+    niceTicks(ymin, ymax, Math.max(3, Math.floor(ph / 40))).forEach(t => { const y = Y(t); ctx.strokeStyle = COL.grid; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke(); ctx.textAlign = "right"; ctx.fillText(fmtPlain(t), m.l - 5, y + 4); });
+    ctx.strokeStyle = "#c9d4df"; ctx.lineWidth = 1; ctx.strokeRect(m.l, m.t, pw, ph);
+    ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip();
+    (o.hlines || []).forEach(h => { if (!Number.isFinite(h.y)) return; ctx.setLineDash([5, 4]); ctx.strokeStyle = h.color || "#8a96a3"; ctx.beginPath(); ctx.moveTo(m.l, Y(h.y)); ctx.lineTo(m.l + pw, Y(h.y)); ctx.stroke(); ctx.setLineDash([]); if (h.text) { ctx.fillStyle = h.color || "#9fb0c0"; ctx.textAlign = "right"; ctx.fillText(h.text, m.l + pw - 4, Y(h.y) - 4); } });
+    (o.vlines || []).forEach(v => { if (!Number.isFinite(v.x)) return; ctx.setLineDash(v.dash || [3, 3]); ctx.strokeStyle = v.color || "#8a96a3"; ctx.lineWidth = v.width || 1; ctx.beginPath(); ctx.moveTo(X(v.x), m.t); ctx.lineTo(X(v.x), m.t + ph); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; if (v.text) { ctx.fillStyle = v.color || "#9fb0c0"; ctx.textAlign = "left"; ctx.fillText(v.text, X(v.x) + 3, m.t + 11); } });
+    (o.series || []).forEach(s => {
+      ctx.strokeStyle = s.color || COL.hot; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.beginPath(); let pen = false;
+      s.pts.forEach(p => { if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) { pen = false; return; } const x = X(p[0]), y = Y(p[1]); if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y); });
+      ctx.stroke(); ctx.setLineDash([]);
+    });
+    (o.marks || []).forEach(k => { if (!Number.isFinite(k.x) || !Number.isFinite(k.y)) return; ctx.fillStyle = k.color || "#e6edf3"; ctx.beginPath(); ctx.arc(X(k.x), Y(k.y), k.r || 4, 0, 7); ctx.fill(); if (k.text) { ctx.textAlign = "left"; ctx.fillText(k.text, X(k.x) + 6, Y(k.y) - 6); } });
+    (o.lines || []).forEach(l => { ctx.strokeStyle = l.color || "#e6edf3"; ctx.setLineDash(l.dash || [4, 3]); ctx.lineWidth = l.width || 1.5; ctx.beginPath(); ctx.moveTo(X(l.x0), Y(l.y0)); ctx.lineTo(X(l.x1), Y(l.y1)); ctx.stroke(); ctx.setLineDash([]); });
+    ctx.restore();
+    const legKey = JSON.stringify((o.series || []).filter(s => s.label).map(s => [s.label, s.color, s.dash]));
+    if (legKey !== this._leg) { this._leg = legKey; this.leg.innerHTML = (o.series || []).filter(s => s.label).map(s => `<span><i style="border-top:2px ${s.dash ? "dashed" : "solid"} ${s.color || COL.hot}"></i>${texHTML(s.label)}</span>`).join(""); }
+  }
+}
+
+/* ---------- parameter panels ---------- */
+/* spec: {id, tex, unit, val, help, show:()=>bool} | {group:"Title"} */
+function buildFields(host, spec, onChange) {
+  host.innerHTML = "";
+  spec.forEach(s => {
+    if (s.group) { const g = document.createElement("div"); g.className = "grp"; g.dataset.gid = s.gid || ""; g.innerHTML = s.group; host.appendChild(g); return; }
+    const row = document.createElement("label"); row.className = "fld"; row.dataset.id = s.id;
+    if (s.type === "select") {
+      row.innerHTML = `<span class="ft"></span><select id="${s.id}">${s.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`;
+    } else if (s.type === "check") {
+      row.classList.add("chk"); row.innerHTML = `<input type="checkbox" id="${s.id}" ${s.val ? "checked" : ""}><span class="ft"></span>`;
+    } else if (s.type === "text") {
+      row.classList.add("txt"); row.innerHTML = `<span class="ft"></span><input type="text" id="${s.id}" value="${s.val}" spellcheck="false">`;
+    } else {
+      row.innerHTML = `<span class="ft"></span><input type="text" inputmode="decimal" id="${s.id}" value="${s.val}"><span class="fu"></span>`;
+      if (s.unit) tex($(".fu", row), s.unit);
+    }
+    const ft = $(".ft", row); if (s.tex) tex(ft, s.tex); else ft.textContent = s.label || s.id;
+    if (s.help) row.title = s.help;
+    host.appendChild(row);
+    const inp = $("#" + s.id, row);
+    inp.addEventListener(s.type === "check" || s.type === "select" ? "change" : "input", onChange);
+  });
+}
+function readFields(spec) {
+  const v = {};
+  spec.forEach(s => {
+    if (!s.id) return; const el = document.getElementById(s.id); if (!el) return;
+    if (s.type === "check") v[s.id] = el.checked;
+    else if (s.type === "select" || s.type === "text") v[s.id] = el.value;
+    else { const x = parseFloat(String(el.value).replace(/,/g, "")); v[s.id] = x; el.classList.toggle("bad", !Number.isFinite(x)); }
+  });
+  return v;
+}
+function setFields(obj) {
+  Object.entries(obj).forEach(([k, val]) => {
+    const el = document.getElementById(k); if (!el) return;
+    if (el.type === "checkbox") el.checked = !!val; else el.value = val;
+  });
+}
+function showFields(spec, v) {
+  spec.forEach(s => {
+    const show = s.show ? !!s.show(v) : true;
+    if (s.id) { const row = document.querySelector(`.fld[data-id="${s.id}"]`); if (row) row.style.display = show ? "" : "none"; }
+    else if (s.group && s.gid) { const g = document.querySelector(`.grp[data-gid="${s.gid}"]`); if (g) g.style.display = show ? "" : "none"; }
+  });
+}
+
+/* ---------- readout list (KaTeX lines + verdicts) ---------- */
+function setReadout(host, items) {
+  host.innerHTML = items.map(it => {
+    if (typeof it === "string") return `<div class="ro">${texHTML(it)}</div>`;
+    if (it.h) return `<div class="roh">${it.h}</div>`;
+    if (it.ok !== undefined) return `<div class="verdict ${it.ok ? "ok" : "bad"}">${it.html ?? texHTML(it.tex)}</div>`;
+    if (it.note) return `<div class="note">${it.note}</div>`;
+    if (it.tex) return `<div class="ro">${texHTML(it.tex)}${it.eq ? `<span class="eqref">${it.eq}</span>` : ""}</div>`;
+    return "";
+  }).join("");
+}
+
+/* ---------- animation clock ---------- */
+class Clock {
+  constructor(slider, playBtn, onTick, { duration = 8 } = {}) {
+    this.sl = slider; this.btn = playBtn; this.onTick = onTick; this.duration = duration; this.playing = false; this.f = 0;
+    slider.addEventListener("input", () => { this.f = slider.value / 1000; onTick(); });
+    playBtn.addEventListener("click", () => this.toggle());
+    let last = performance.now();
+    const loop = now => {
+      const dt = (now - last) / 1000; last = now; this.phase = (this.phase || 0) + dt;
+      if (this.playing) { this.f += dt / this.duration; if (this.f >= 1) { this.f = 1; this.toggle(false); } this.sl.value = Math.round(this.f * 1000); }
+      onTick(dt);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  toggle(force) { this.playing = force === undefined ? !this.playing : force; if (this.playing && this.f >= 1) this.f = 0; this.btn.textContent = this.playing ? "❚❚ Pause" : "▶ Play"; }
+  set(f) { this.f = f; this.sl.value = Math.round(f * 1000); }
+}
+
+/* ---------- moving flux arrows ----------
+   paths: array of {x0,y0,dx,dy,len,mag,color,kind:'line'|'zig'}  (unit direction dx,dy; mag 0..1)
+   Each path shows arrows sliding along it, speed & density ∝ mag. */
+function drawFluxPaths(ctx, paths, phase) {
+  paths.forEach((p, i) => {
+    const mag = Math.max(0, Math.min(1, p.mag)); if (mag < 0.02) return;
+    const spacing = p.spacing || 26, alen = p.alen || 11;
+    const speed = 12 + 55 * mag; const off = ((phase * speed + i * 7.3) % spacing + spacing) % spacing;
+    for (let s = off; s < p.len - alen * 0.3; s += spacing) {
+      const x = p.x0 + p.dx * s, y = p.y0 + p.dy * s;
+      const a = Math.min(1, 0.25 + 0.85 * mag) * Math.min(1, (p.len - s) / 14, (s + 4) / 10);
+      if (p.kind === "zig") zigArrow(ctx, x, y, p.dx * alen * 1.6, p.dy * alen * 1.6, p.color, a);
+      else arrow(ctx, x, y, p.dx * alen, p.dy * alen, p.color, 5, 1.6 + mag, a);
+    }
+  });
+}
+
+/* ---------- presets ---------- */
+function buildPresets(sel, presets, apply) {
+  sel.innerHTML = `<option value="">— load a problem —</option>` + presets.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  sel.addEventListener("change", () => { if (sel.value === "") return; const p = presets[+sel.value]; apply(p); });
+}
+
+/* ---------- RK4 ---------- */
+function rk4(f, y0, t0, t1, n) {
+  const out = [[t0, y0]]; let y = y0, t = t0; const h = (t1 - t0) / n;
+  for (let i = 0; i < n; i++) {
+    const k1 = f(t, y), k2 = f(t + h / 2, y + h / 2 * k1), k3 = f(t + h / 2, y + h / 2 * k2), k4 = f(t + h, y + h * k3);
+    y = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += h; out.push([t, y]);
+  }
+  return out;
+}
+function interpSeries(pts, t) {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (pts[i][0] >= t) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }
+  return pts[pts.length - 1][1];
+}
+
+/* ---------- user expression parser (for given profiles) ---------- */
+function makeExpr(src, varNames, consts) {
+  let s = String(src).replace(/\^/g, "**").replace(/\bln\(/g, "log(");
+  const allowed = new Set(["exp", "log", "sqrt", "sin", "cos", "tan", "pow", "abs", "PI", "E", "tanh", "erf", "erfc", ...varNames, ...Object.keys(consts)]);
+  const ids = s.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+  for (const id of ids) if (!allowed.has(id)) throw new Error(`unknown name "${id}"`);
+  const pre = `const {exp,log,sqrt,sin,cos,tan,pow,abs,PI,E,tanh}=Math;` + Object.entries(consts).map(([k, v]) => `const ${k}=${+v};`).join("");
+  // eslint-disable-next-line no-new-func
+  const fn = new Function(...varNames, "erf", "erfc", pre + `return (${s});`);
+  return (...a) => fn(...a, erf, erfc);
+}
+function parseConsts(src) {
+  const o = {};
+  String(src).split(/[;\n,]+/).forEach(p => { const m = p.match(/^\s*([A-Za-z_]\w*)\s*=\s*([-+0-9.eE]+)\s*$/); if (m) o[m[1]] = parseFloat(m[2]); });
+  return o;
+}
+</script>
+<script>
+const GEOMS = [
+  ["wall2", "Plain wall, cooled on both sides"],
+  ["wall1", "Plain wall, one side insulated"],
+  ["wallclad", "Plain wall with cladding on both sides"],
+  ["cyl_long", "Long cylinder (ends ignored)"],
+  ["cyl_short", "Short cylinder (ends exposed)"],
+  ["sphere", "Sphere"],
+  ["cube", "Cube (choose insulated faces)"],
+  ["prism", "Rectangular prism a×b×c"],
+  ["custom", "Custom: enter V and A_s"],
+];
+const G = v => v.geom;
+const isWall = v => ["wall2", "wall1", "wallclad"].includes(v.geom);
+const SPEC = [
+  { group: "Geometry" },
+  { id: "geom", type: "select", label: "Shape", options: GEOMS },
+  { id: "thick", tex: "\\text{total thickness } 2L", unit: "\\text{m}", val: "0.1", show: v => G(v) === "wall2" || G(v) === "wallclad" },
+  { id: "thick1", tex: "\\text{thickness } L", unit: "\\text{m}", val: "0.05", show: v => G(v) === "wall1" },
+  { id: "Aface", tex: "\\text{face area } A", unit: "\\text{m}^2", val: "1", show: isWall, help: "Per unit area problems: leave A = 1" },
+  { id: "L2", tex: "\\text{cladding thickness } L_2", unit: "\\text{m}", val: "0.005", show: v => G(v) === "wallclad" },
+  { id: "k2", tex: "\\text{cladding } k_2", unit: "\\text{W/m}\\cdot\\text{K}", val: "1", show: v => G(v) === "wallclad" },
+  { id: "ro", tex: "r_o", unit: "\\text{m}", val: "0.025", show: v => ["cyl_long", "cyl_short", "sphere"].includes(G(v)) },
+  { id: "len", tex: "\\text{length}", unit: "\\text{m}", val: "1", show: v => ["cyl_long", "cyl_short"].includes(G(v)) },
+  { id: "a", tex: "a", unit: "\\text{m}", val: "0.1", show: v => ["cube", "prism"].includes(G(v)) },
+  { id: "b", tex: "b", unit: "\\text{m}", val: "0.1", show: v => G(v) === "prism" },
+  { id: "c", tex: "c", unit: "\\text{m}", val: "0.1", show: v => G(v) === "prism" },
+  { id: "nins", tex: "\\text{\\# insulated faces (0\\text{-}5)}", unit: "", val: "0", show: v => G(v) === "cube" },
+  { id: "ia", tex: "\\text{insulated faces } \\perp a\\ (0\\text{-}2)", unit: "", val: "0", show: v => G(v) === "prism" },
+  { id: "ib", tex: "\\text{insulated faces } \\perp b\\ (0\\text{-}2)", unit: "", val: "0", show: v => G(v) === "prism" },
+  { id: "ic", tex: "\\text{insulated faces } \\perp c\\ (0\\text{-}2)", unit: "", val: "0", show: v => G(v) === "prism" },
+  { id: "Vc", tex: "V", unit: "\\text{m}^3", val: "0.001", show: v => G(v) === "custom" },
+  { id: "Asc", tex: "A_s", unit: "\\text{m}^2", val: "0.06", show: v => G(v) === "custom" },
+  { group: "Material & start" },
+  { id: "k", tex: "k", unit: "\\text{W/m}\\cdot\\text{K}", val: "40" },
+  { id: "rho", tex: "\\rho", unit: "\\text{kg/m}^3", val: "7800" },
+  { id: "cp", tex: "c", unit: "\\text{J/kg}\\cdot\\text{K}", val: "600" },
+  { id: "Ti", tex: "T_i", unit: "^\\circ\\text{C}", val: "850" },
+  { group: "Convection (zone 1)" },
+  { id: "h1", tex: "h_1", unit: "\\text{W/m}^2\\text{K}", val: "100" },
+  { id: "Tinf1", tex: "T_{\\infty,1}", unit: "^\\circ\\text{C}", val: "40" },
+  { id: "split", type: "check", tex: "\\text{split surface into 2 zones (e.g. half submerged)}", val: false },
+  { id: "frac1", tex: "\\text{fraction of } A_s \\text{ in zone 1}", unit: "", val: "0.5", show: v => v.split },
+  { id: "h2", tex: "h_2", unit: "\\text{W/m}^2\\text{K}", val: "10", show: v => v.split },
+  { id: "Tinf2", tex: "T_{\\infty,2}", unit: "^\\circ\\text{C}", val: "40", show: v => v.split },
+  { group: "Radiation" },
+  { id: "rad", type: "check", tex: "\\text{include radiation}", val: false },
+  { id: "eps", tex: "\\varepsilon", unit: "", val: "0.8", show: v => v.rad },
+  { id: "Tsur", tex: "T_{sur}", unit: "\\text{K}", val: "300", show: v => v.rad, help: "Absolute temperature! Space = 0 K" },
+  { id: "radzone", type: "select", tex: "\\text{radiation from}", options: [["all", "whole surface"], ["z1", "zone 1 only"], ["z2", "zone 2 only"]], show: v => v.rad && v.split },
+  { group: "Heater pad & generation" },
+  { id: "heat", type: "check", tex: "\\text{heater pad (imposed flux)}", val: false },
+  { id: "qs", tex: "q''_s", unit: "\\text{W/m}^2", val: "5000", show: v => v.heat },
+  { id: "Ash", tex: "A_{s,h}\\ (0 = \\text{one face})", unit: "\\text{m}^2", val: "0", show: v => v.heat },
+  { id: "padnoconv", type: "check", tex: "\\text{pad face does not convect}", val: true, show: v => v.heat },
+  { id: "gdot", tex: "\\dot g", unit: "\\text{W/m}^3", val: "0" },
+  { group: "Time" },
+  { id: "tmax", tex: "t_{max}\\ (0 = \\text{auto})", unit: "\\text{s}", val: "0" },
+  { id: "Ttarget", tex: "\\text{find time to reach } T", unit: "^\\circ\\text{C}", val: "100" },
+  { id: "speed", tex: "\\text{animation length}", unit: "\\text{s}", val: "8" },
+];
+
+const PRESETS = [
+  { name: "HW6 P2c · steel ball (D = 12 mm) cooling in air, no radiation", v: { geom: "sphere", ro: 0.006, k: 40, rho: 7800, cp: 600, Ti: 876.85, h1: 10, Tinf1: 51.85, rad: false, split: false, heat: false, gdot: 0, Ttarget: 126.85, tmax: 0 } },
+  { name: "HW6 P2b · steel ball with radiation (ε = 0.35)", v: { geom: "sphere", ro: 0.006, k: 40, rho: 7800, cp: 600, Ti: 876.85, h1: 10, Tinf1: 51.85, rad: true, eps: 0.35, Tsur: 325, split: false, heat: false, gdot: 0, Ttarget: 126.85, tmax: 0 } },
+  { name: "HW6 P3a · water-sphere body floating in space (radiation only)", v: { geom: "sphere", ro: 0.25, k: 1e6, rho: 997, cp: 4179, Ti: 37, h1: 0, Tinf1: 37, rad: true, eps: 0.98, Tsur: 0, split: false, heat: false, gdot: 0, Ttarget: 21, tmax: 20000 } },
+  { name: "HW6 P3b · body in an ice tub (h = 100)", v: { geom: "sphere", ro: 0.25, k: 1e6, rho: 997, cp: 4179, Ti: 37, h1: 100, Tinf1: 0, rad: false, split: false, heat: false, gdot: 0, Ttarget: 21, tmax: 10000 } },
+  { name: "HW6 P3c · body in a blizzard (h = 50, −30 °C)", v: { geom: "sphere", ro: 0.25, k: 1e6, rho: 997, cp: 4179, Ti: 37, h1: 50, Tinf1: -30, rad: false, split: false, heat: false, gdot: 0, Ttarget: 21, tmax: 10000 } },
+  { name: "HW7 P3 · steel ball quench (Bi = 0.5, not lumped)", v: { geom: "sphere", ro: 0.025, k: 50, rho: 7800, cp: 480, Ti: 850, h1: 1000, Tinf1: 40, rad: false, split: false, heat: false, gdot: 0, Ttarget: 100, tmax: 200 } },
+  { name: "2016 Q4 · cube quench with generation (illustrative numbers)", v: { geom: "cube", a: 0.02, nins: 0, k: 200, rho: 2700, cp: 900, Ti: 500, h1: 50, Tinf1: 25, rad: false, split: false, heat: false, gdot: 2e5, Ttarget: 200, tmax: 0 } },
+  { name: "2017 Q5 · cube on a heater pad, 5 faces convect + radiate (illustrative)", v: { geom: "cube", a: 0.05, nins: 0, k: 200, rho: 2700, cp: 900, Ti: 20, h1: 10, Tinf1: 20, rad: true, eps: 0.8, Tsur: 293.15, split: false, heat: true, qs: 2000, Ash: 0, padnoconv: true, gdot: 0, Ttarget: 50, tmax: 0 } },
+  { name: "2018 Q4 · sphere released into space (illustrative)", v: { geom: "sphere", ro: 0.05, k: 200, rho: 2700, cp: 900, Ti: 300, h1: 0, Tinf1: 0, rad: true, eps: 0.9, Tsur: 0, split: false, heat: false, gdot: 0, Ttarget: 0, tmax: 0 } },
+  { name: "2019 Q4 · sphere half in water, half in air + radiation (illustrative)", v: { geom: "sphere", ro: 0.03, k: 200, rho: 2700, cp: 900, Ti: 300, split: true, frac1: 0.5, h1: 500, Tinf1: 20, h2: 10, Tinf2: 20, rad: true, eps: 0.8, Tsur: 293.15, radzone: "z2", heat: false, gdot: 0, Ttarget: 50, tmax: 0 } },
+  { name: "2025 Q5 · clad wall, Bi with cladding (illustrative)", v: { geom: "wallclad", thick: 0.02, L2: 0.002, k2: 0.5, Aface: 1, k: 200, rho: 2700, cp: 900, Ti: 300, h1: 100, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, Ttarget: 100, tmax: 0 } },
+  { name: "Approach · 2016 Q2a sphere r = 2 m, h = 3, k = 4", v: { geom: "sphere", ro: 2, k: 4, rho: 1, cp: 2, Ti: 500, h1: 3, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, tmax: 50 } },
+  { name: "Approach · 2016 Q2b plate 10 mm total, h = 2, k = 4", v: { geom: "wall2", thick: 0.01, Aface: 1, k: 4, rho: 1, cp: 2, Ti: 1000, h1: 2, Tinf1: 0, rad: false, split: false, heat: false, gdot: 0, tmax: 100 } },
+  { name: "Approach · 2017 Q2a wall 0.5 m, insulated one side, h = 1, k = 4", v: { geom: "wall1", thick1: 0.5, Aface: 1, k: 4, rho: 1, cp: 2, Ti: 1000, h1: 1, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, tmax: 10 } },
+  { name: "Approach · 2017 Q2c prism 0.1×1×2 m, h = 2, k = 10", v: { geom: "prism", a: 0.1, b: 1, c: 2, ia: 0, ib: 0, ic: 0, k: 10, rho: 1, cp: 3, Ti: 1000, h1: 2, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, tmax: 50 } },
+  { name: "Approach · 2018 Q2a / HW7 1a wall 1 m, h = 3, k = 16", v: { geom: "wall2", thick: 1, Aface: 1, k: 16, rho: 1, cp: 2, Ti: 500, h1: 3, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, tmax: 10 } },
+  { name: "Approach · 2018 Q2b sphere r = 1, h = 2, k = 2, c = 20", v: { geom: "sphere", ro: 1, k: 2, rho: 1, cp: 20, Ti: 2000, h1: 2, Tinf1: 0, rad: false, split: false, heat: false, gdot: 0, tmax: 0.1 } },
+  { name: "Approach · 2018 Q2c short cylinder r = 1, L = 1", v: { geom: "cyl_short", ro: 1, len: 1, k: 2, rho: 1, cp: 3, Ti: 1000, h1: 2, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, tmax: 50 } },
+  { name: "Approach · 2019 Q3a wall 0.1 m, h = 10, k = 50", v: { geom: "wall2", thick: 0.1, Aface: 1, k: 50, rho: 1, cp: 2, Ti: 50, h1: 10, Tinf1: 10, rad: false, split: false, heat: false, gdot: 0, tmax: 10 } },
+  { name: "Approach · 2019 Q3b disk r = 2, L = 0.1, h = 1000, k = 2", v: { geom: "cyl_short", ro: 2, len: 0.1, k: 2, rho: 1, cp: 1, Ti: 200, h1: 1000, Tinf1: 10, rad: false, split: false, heat: false, gdot: 0, tmax: 0.1 } },
+  { name: "Approach · 2019 Q3c cube 10 m, 2 faces insulated", v: { geom: "cube", a: 10, nins: 2, k: 40, rho: 20, cp: 2, Ti: 1000, h1: 2, Tinf1: 20, rad: false, split: false, heat: false, gdot: 0, tmax: 0.1 } },
+  { name: "Approach · 2025 Q4B HDPE sphere r = 0.01, h = 15, k = 5", v: { geom: "sphere", ro: 0.01, k: 5, rho: 2, cp: 2, Ti: 50, h1: 15, Tinf1: 5, rad: false, split: false, heat: false, gdot: 0, tmax: 10 } },
+  { name: "Approach · 2025 Q4C rod r = 1, L = 15, h = 100, k = 5", v: { geom: "cyl_long", ro: 1, len: 15, k: 5, rho: 2, cp: 2, Ti: 30, h1: 100, Tinf1: 45, rad: false, split: false, heat: false, gdot: 0, tmax: 10 } },
+];
+
+/* ---------- exact 1-D series ---------- */
+const exactCache = new Map();
+function series1D(kind, Bi, N = 40) {
+  const key = kind + ":" + Bi.toPrecision(8); if (exactCache.has(key)) return exactCache.get(key);
+  let f, Cn, shape;
+  if (kind === "wall") { f = z => z * Math.sin(z) - Bi * Math.cos(z); Cn = z => 4 * Math.sin(z) / (2 * z + Math.sin(2 * z)); shape = (z, s) => Math.cos(z * s); }
+  else if (kind === "cyl") { f = z => z * besselJ1(z) - Bi * besselJ0(z); Cn = z => 2 / z * besselJ1(z) / (besselJ0(z) ** 2 + besselJ1(z) ** 2); shape = (z, s) => besselJ0(z * s); }
+  else { f = z => (1 - Bi) * Math.sin(z) - z * Math.cos(z); Cn = z => 4 * (Math.sin(z) - z * Math.cos(z)) / (2 * z - Math.sin(2 * z)); shape = (z, s) => s < 1e-9 ? 1 : Math.sin(z * s) / (z * s); }
+  const roots = findRoots(f, N, 0.004).filter(z => z > 1e-7);
+  const C = roots.map(Cn);
+  const o = { roots, C, theta: (s, Fo) => { let sum = 0; for (let i = 0; i < roots.length; i++) { const e = roots[i] * roots[i] * Fo; if (e > 60) break; sum += C[i] * Math.exp(-e) * shape(roots[i], s); } return Math.max(-0.2, Math.min(1.2, sum)); }, oneTermCenter: Fo => C[0] * Math.exp(-(roots[0] ** 2) * Fo), shape };
+  exactCache.set(key, o); return o;
+}
+
+/* ---------- geometry ---------- */
+function geometry(v) {
+  const g = { exact: null, axes: null };
+  switch (v.geom) {
+    case "wall2": { const L = v.thick / 2; g.V = v.thick * v.Aface; g.As = 2 * v.Aface; g.face = v.Aface; g.exact = { kind: "wall", L }; break; }
+    case "wall1": { g.V = v.thick1 * v.Aface; g.As = v.Aface; g.face = v.Aface; g.exact = { kind: "wall", L: v.thick1 }; break; }
+    case "wallclad": { g.V = v.thick * v.Aface; g.As = 2 * v.Aface; g.face = v.Aface; break; }
+    case "cyl_long": { g.V = Math.PI * v.ro ** 2 * v.len; g.As = 2 * Math.PI * v.ro * v.len; g.face = Math.PI * v.ro ** 2; g.exact = { kind: "cyl", L: v.ro }; break; }
+    case "cyl_short": { g.V = Math.PI * v.ro ** 2 * v.len; g.As = 2 * Math.PI * v.ro * v.len + 2 * Math.PI * v.ro ** 2; g.face = Math.PI * v.ro ** 2; g.axes = [{ kind: "cyl", L: v.ro }, { kind: "wall", L: v.len / 2 }]; break; }
+    case "sphere": { g.V = 4 / 3 * Math.PI * v.ro ** 3; g.As = 4 * Math.PI * v.ro ** 2; g.face = Math.PI * v.ro ** 2; g.exact = { kind: "sph", L: v.ro }; break; }
+    case "cube": case "prism": {
+      const a = v.a, b = v.geom === "cube" ? v.a : v.b, c = v.geom === "cube" ? v.a : v.c;
+      let ins;
+      if (v.geom === "cube") { const n = Math.max(0, Math.min(5, Math.round(v.nins))); ins = [0, 0, 0]; const order = [0, 1, 2, 0, 1]; for (let i = 0; i < n; i++) ins[order[i]]++; }
+      else ins = [v.ia, v.ib, v.ic].map(x => Math.max(0, Math.min(2, Math.round(x))));
+      g.ins = ins; g.dims = [a, b, c];
+      const faceA = [b * c, a * c, a * b];
+      g.V = a * b * c; g.As = faceA.reduce((s, A, i) => s + A * (2 - ins[i]), 0); g.face = a * b;
+      g.axes = [a, b, c].map((d, i) => ins[i] === 2 ? null : { kind: "wall", L: ins[i] === 1 ? d : d / 2, oneSide: ins[i] === 1 });
+      break;
+    }
+    case "custom": g.V = v.Vc; g.As = v.Asc; g.face = v.Asc / 6; break;
+  }
+  g.Lc = g.V / g.As; return g;
+}
+
+/* ---------- main model ---------- */
+let M = null;
+function model() {
+  const v = readFields(SPEC); showFields(SPEC, v);
+  const g = geometry(v);
+  const K = T => T + 273.15;
+  const Ash = v.heat ? (v.Ash > 0 ? v.Ash : g.face) : 0;
+  const Aconv = Math.max(0, g.As - (v.heat && v.padnoconv ? Ash : 0));
+  const f1 = v.split ? Math.max(0, Math.min(1, v.frac1)) : 1;
+  const A1 = Aconv * f1, A2 = Aconv * (1 - f1);
+  let h1 = v.h1, h2 = v.split ? v.h2 : 0;
+  let U1 = h1, U2 = h2;
+  if (v.geom === "wallclad") { const R = c => c > 0 ? 1 / (1 / c + v.L2 / v.k2) : 0; U1 = R(h1); U2 = R(h2); }
+  const Arad = !v.rad ? 0 : (!v.split || v.radzone === "all" ? Aconv : v.radzone === "z1" ? A1 : A2);
+  const C = v.rho * g.V * v.cp;
+  const Tinf2 = v.split ? v.Tinf2 : v.Tinf1;
+  const rhs = (t, T) => (v.qs * Ash * (v.heat ? 1 : 0) + v.gdot * g.V - U1 * A1 * (T - v.Tinf1) - U2 * A2 * (T - Tinf2) - (v.rad ? v.eps * SIGMA * Arad * (K(T) ** 4 - v.Tsur ** 4) : 0)) / C;
+  // effective rate for auto time
+  const hr_i = v.rad ? v.eps * SIGMA * (K(v.Ti) + v.Tsur) * (K(v.Ti) ** 2 + v.Tsur ** 2) : 0;
+  const rate = (U1 * A1 + U2 * A2 + hr_i * Arad) / C;
+  let tmax = v.tmax > 0 ? v.tmax : (rate > 0 ? 5 / rate : 1000);
+  if (v.rad && U1 * A1 + U2 * A2 === 0 && v.tmax <= 0) tmax = 12 / rate;
+  const series = rk4(rhs, v.Ti, 0, tmax, 1500);
+  // Bi
+  const hbar = Aconv > 0 ? (U1 * A1 + U2 * A2) / Aconv : 0;
+  const hrbar = Aconv > 0 ? hr_i * Arad / Aconv : 0;
+  const Bi = (hbar + hrbar) * g.Lc / v.k;
+  const alpha = v.k / (v.rho * v.cp);
+  // exact availability: convection-only, uniform h & Tinf, no clad
+  const uniform = !v.split || (Math.abs(v.h1 - v.h2) < 1e-12 && Math.abs(v.Tinf1 - v.Tinf2) < 1e-12);
+  const exactOK = !v.rad && !v.heat && !(v.gdot) && uniform && v.geom !== "wallclad" && v.geom !== "custom" && v.h1 > 0;
+  let ex = null;
+  if (exactOK) {
+    if (g.exact) { const s = series1D(g.exact.kind, v.h1 * g.exact.L / v.k); ex = { type: "1d", L: g.exact.L, kind: g.exact.kind, s, Bi: v.h1 * g.exact.L / v.k }; }
+    else if (g.axes) { ex = { type: "prod", axes: g.axes.map(a => a ? { ...a, Bi: v.h1 * a.L / v.k, s: series1D(a.kind, v.h1 * a.L / v.k) } : null) }; }
+  }
+  M = { v, g, series, tmax, Bi, alpha, C, rate, A1, A2, Ash, Aconv, Arad, U1, U2, hr_i, ex, Tinf2, rhs, hbar };
+  // colour range
+  const temps = [v.Ti, v.Tinf1, Tinf2, ...series.map(p => p[1])]; if (v.rad && v.Tsur > 0) temps.push(v.Tsur - 273.15);
+  M.Tlo = Math.min(...temps); M.Thi = Math.max(...temps); if (M.Thi - M.Tlo < 1e-9) M.Thi = M.Tlo + 1;
+  if (typeof clock !== 'undefined') clock.duration = Math.max(1, v.speed || 8);
+  drawStatic();
+}
+/* exact theta at (s_x,s_y[,s_z]) normalized coordinates and time */
+function exTheta(t, coords) {
+  const ex = M.ex; if (!ex) return null;
+  if (ex.type === "1d") { const Fo = M.alpha * t / ex.L ** 2; return ex.s.theta(Math.abs(coords[0]), Fo); }
+  let th = 1; ex.axes.forEach((a, i) => { if (!a) return; const Fo = M.alpha * t / a.L ** 2; let s = Math.abs(coords[i] ?? 0); if (a.oneSide) s = (s + 1) / 2; th *= a.s.theta(Math.min(1, s), Fo); }); return th;
+}
+const Tof = th => M.v.Tinf1 + th * (M.v.Ti - M.v.Tinf1);
+
+/* ---------- static parts (plots, readouts) ---------- */
+let P1, P2;
+function curT(t) { return interpSeries(M.series, t); }
+function drawStatic() { drawDynamic(true); }
+function drawDynamic(full) {
+  const { v, g } = M; const t = clock.f * M.tmax; const T = curT(t);
+  $("#tnow").innerHTML = texHTML(`t = ${fmt(t, 4)}\\ \\text{s}` + (t > 120 ? `\\ (${fmt(t / 60, 3)}\\ \\text{min})` : ""));
+  // plot 1
+  const s1 = [{ pts: M.series, color: COL.hot, label: "\\text{lumped } T(t)" }];
+  if (M.ex) {
+    const n = 160, cen = [], sur = [];
+    for (let i = 0; i <= n; i++) { const tt = M.tmax * i / n; cen.push([tt, Tof(exTheta(tt, [0, 0, 0]))]); sur.push([tt, Tof(exTheta(tt, M.ex.type === "1d" ? [1] : [1, 0, 0]))]); }
+    s1.push({ pts: cen, color: COL.fluid, dash: [6, 4], label: "\\text{exact center}" }, { pts: sur, color: COL.rad, dash: [2, 3], label: "\\text{exact surface}" });
+  }
+  const hl = [{ y: v.Tinf1, text: "T∞" }]; if (v.split && v.Tinf2 !== v.Tinf1) hl.push({ y: v.Tinf2, text: "T∞,2" });
+  if (M.steady !== undefined && Number.isFinite(M.steady)) hl.push({ y: M.steady, text: "steady b/a", color: COL.hot });
+  const tt = targetTime(); const marks = [{ x: t, y: T, color: "#e6edf3" }]; if (Number.isFinite(tt)) marks.push({ x: tt, y: v.Ttarget, color: COL.mass, text: "target" });
+  P1.draw({ series: s1, hlines: hl, vlines: [{ x: t, color: "#e6edf3" }], marks, xmin: 0, xmax: M.tmax });
+  // plot 2 profile
+  const s2 = [{ pts: [[-1, T], [1, T]], color: COL.hot, label: "\\text{lumped (uniform)}" }];
+  if (M.ex) { const pts = []; for (let i = 0; i <= 120; i++) { const s = -1 + 2 * i / 120; pts.push([s, Tof(exTheta(t, M.ex.type === "1d" ? [s] : [s, 0, 0]))]); } s2.push({ pts, color: COL.fluid, label: "\\text{exact } T(x)" }); }
+  { const ys = s2.flatMap(q => q.pts.map(p => p[1])).concat([v.Tinf1]); let lo = Math.min(...ys), hi = Math.max(...ys); const pad = Math.max(1, (hi - lo) * 0.25); P2.draw({ series: s2, hlines: [{ y: v.Ti, text: "Ti" }, { y: v.Tinf1, text: "T∞" }], xmin: -1, xmax: 1, ymin: lo - pad * 0.3, ymax: hi + pad }); }
+  if (full) readouts(t, T);
+  else if ((drawDynamic._n = (drawDynamic._n || 0) + 1) % 6 === 0) readouts(t, T);
+  picture(t, T);
+}
+function targetTime() {
+  const { v } = M; const s = M.series;
+  for (let i = 1; i < s.length; i++) { const a = s[i - 1], b = s[i]; if ((a[1] - v.Ttarget) * (b[1] - v.Ttarget) <= 0 && a[1] !== b[1]) return a[0] + (v.Ttarget - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); }
+  return NaN;
+}
+function readouts(t, T) {
+  const { v, g } = M; const K = x => x + 273.15;
+  const out = [{ h: "Geometry" },
+    { tex: `V = ${fmt(g.V)}\\ \\text{m}^3,\\quad A_s = ${fmt(g.As)}\\ \\text{m}^2${M.Aconv !== g.As ? `\\ (\\text{convecting } ${fmt(M.Aconv)})` : ""}` },
+    { tex: `L_c = \\dfrac{V}{A_s} = ${fmt(g.Lc)}\\ \\text{m}`, eq: "[5]" }];
+  out.push({ h: "Is lumped valid?" });
+  if (v.geom === "wallclad") out.push({ tex: `Bi = \\dfrac{L_1/k_1}{1/h + L_2/k_2} = \\dfrac{${fmt(g.Lc)}/${fmt(v.k)}}{1/${fmt(v.h1)} + ${fmt(v.L2)}/${fmt(v.k2)}} = ${fmt(M.Bi)}`, eq: "[5]" });
+  else if (v.rad) out.push({ tex: `h_r\\big|_{T_i} = \\varepsilon\\sigma(T_i+T_{sur})(T_i^2+T_{sur}^2) = ${fmt(M.hr_i)}\\ \\text{W/m}^2\\text{K}` }, { tex: `Bi = \\dfrac{(\\bar h + h_r)L_c}{k} = ${fmt(M.Bi)}`, eq: "[5]" });
+  else out.push({ tex: `Bi = \\dfrac{${v.split ? "\\bar h" : "h"} L_c}{k} = \\dfrac{${fmt(M.hbar)}\\times${fmt(g.Lc)}}{${fmt(v.k)}} = ${fmt(M.Bi)}`, eq: "[5]" });
+  out.push({ ok: M.Bi < 0.1, tex: M.Bi < 0.1 ? `Bi = ${fmt(M.Bi, 3)} < 0.1 \\Rightarrow \\text{lumped capacitance is valid}` : `Bi = ${fmt(M.Bi, 3)} \\ge 0.1 \\Rightarrow \\text{not lumped: see the exact/one-term panel}` });
+  out.push({ h: "Lumped solution" });
+  const conv = M.U1 * M.A1 + M.U2 * M.A2, src = (v.heat ? v.qs * M.Ash : 0) + v.gdot * g.V;
+  if (conv > 0) out.push({ tex: `\\tau = \\dfrac{\\rho V c}{\\sum hA_s} = ${fmt(M.C / conv)}\\ \\text{s}` });
+  M.steady = undefined;
+  if (!v.rad && conv > 0 && !v.split && src === 0) out.push({ tex: `\\dfrac{T - T_\\infty}{T_i - T_\\infty} = e^{-t/\\tau}`, eq: "[2]" });
+  else if (!v.rad && conv > 0) { const a = conv / M.C, Tbar = (M.U1 * M.A1 * v.Tinf1 + M.U2 * M.A2 * M.Tinf2) / conv; const b = src / M.C; M.steady = Tbar + b / a;
+    out.push({ tex: `a = ${fmt(a)}\\ \\text{s}^{-1},\\ b = ${fmt(b)}\\ \\text{K/s},\\ \\ T_{steady} = T_\\infty + \\tfrac{b}{a} = ${fmt(M.steady)}\\ ^\\circ\\text{C}`, eq: "[3]" }); }
+  else if (v.rad && conv === 0 && src === 0) out.push({ tex: `\\text{radiation only: } \\rho Vc\\,\\tfrac{\\partial T}{\\partial t} = -\\varepsilon\\sigma A_s(T^4 - T_{sur}^4) \\Rightarrow \\text{separate and integrate}`, eq: "[4]" });
+  else out.push({ tex: `\\text{mixed terms: write [1] + } T(0)=T_i;\\ \\text{solved numerically here}`, eq: "[1]" });
+  out.push({ h: `At the current time` });
+  out.push({ tex: `T(t) = ${fmt(T)}\\ ^\\circ\\text{C},\\quad \\theta/\\theta_i = ${fmt((T - v.Tinf1) / (v.Ti - v.Tinf1), 4)}` });
+  out.push({ tex: `Q = \\rho Vc\\,(T_i - T) = ${fmt(M.C * (v.Ti - T))}\\ \\text{J}`, eq: "[4]" });
+  out.push({ tex: `Fo = \\dfrac{\\alpha t}{L_c^2} = ${fmt(M.alpha * t / g.Lc ** 2)}` });
+  const tt = targetTime();
+  out.push({ tex: Number.isFinite(tt) ? `\\text{lumped reaches } ${fmt(v.Ttarget)}\\ ^\\circ\\text{C at } t = ${fmt(tt)}\\ \\text{s}${tt > 120 ? `\\ (${fmt(tt / 60, 3)}\\ \\text{min})` : ""}` : `\\text{target } ${fmt(v.Ttarget)}\\ ^\\circ\\text{C not reached by } t_{max}` });
+  setReadout($("#ro1"), out);
+  // exact panel
+  const o2 = [];
+  if (!M.ex) {
+    o2.push({ note: "Exact internal solutions exist for convection only (no radiation, heater, generation, or cladding), uniform h, and these shapes: wall, cylinder, sphere, short cylinder, cube, prism." });
+    if (v.geom === "custom" || v.geom === "wallclad") o2.push({ note: "For this shape the exam answer when Bi ≥ 0.1 is: computational approach." });
+  } else if (M.ex.type === "1d") {
+    const ex = M.ex, Fo = M.alpha * t / ex.L ** 2, z1 = ex.s.roots[0], C1 = ex.s.C[0];
+    const Lname = ex.kind === "wall" ? (v.geom === "wall1" ? "L\\ (\\text{full thickness})" : "L\\ (\\text{half-thickness})") : "r_o";
+    o2.push({ h: "Specific geometry (one-term)" });
+    o2.push({ tex: `\\text{length used: } ${Lname} = ${fmt(ex.L)}\\ \\text{m}\\ \\ (\\text{not } V/A_s)`, eq: "[6]" });
+    o2.push({ tex: `Bi = \\dfrac{h\\,${ex.kind === "wall" ? "L" : "r_o"}}{k} = ${fmt(ex.Bi)},\\qquad Fo = \\dfrac{\\alpha t}{${ex.kind === "wall" ? "L" : "r_o"}^2} = ${fmt(Fo)}` });
+    o2.push({ tex: `\\zeta_1 = ${fmt(z1, 5)},\\quad C_1 = ${fmt(C1, 5)}` });
+    o2.push({ tex: `\\theta_o^* = C_1 e^{-\\zeta_1^2 Fo} = ${fmt(ex.s.oneTermCenter(Fo), 4)}\\ \\ (\\text{exact: } ${fmt(ex.s.theta(0, Fo), 4)})` });
+    o2.push({ tex: `T_{center} = ${fmt(Tof(ex.s.theta(0, Fo)))}\\ ^\\circ\\text{C},\\quad T_{surface} = ${fmt(Tof(ex.s.theta(1, Fo)))}\\ ^\\circ\\text{C}` });
+    o2.push({ ok: Fo > 0.2, tex: Fo > 0.2 ? `Fo > 0.2 \\Rightarrow \\text{one-term solution valid}` : `Fo < 0.2 \\Rightarrow \\text{one-term not valid yet (early time); semi-infinite if heat hasn't reached the center}` });
+    const dp = 2.3 * Math.sqrt(M.alpha * t);
+    o2.push({ tex: `\\delta_p \\approx 2.3\\sqrt{\\alpha t} = ${fmt(dp)}\\ \\text{m}\\ \\text{vs. } ${ex.kind === "wall" ? "L" : "r_o"} = ${fmt(ex.L)}\\ \\text{m}` });
+    if (M.ex.kind === "sph" || M.ex.kind === "cyl") o2.push({ note: "Surface-temperature target? Use the exact surface curve (orange dashes) in the T–t plot." });
+    // time to reach target at surface (exact)
+    const ts = timeExact(1, v.Ttarget), tc = timeExact(0, v.Ttarget);
+    o2.push({ tex: `\\text{reaches } ${fmt(v.Ttarget)}\\ ^\\circ\\text{C: surface at } ${Number.isFinite(ts) ? fmt(ts) + "\\ \\text{s}" : "—"},\\ \\text{center at } ${Number.isFinite(tc) ? fmt(tc) + "\\ \\text{s}" : "—"}` });
+  } else {
+    o2.push({ h: "Product solution (multi-dimensional)" });
+    o2.push({ note: "Short cylinder / prism / cube: θ* = product of the 1-D solutions for each direction. On the exam the expected answer is usually “computational (or product of 1-D solutions)”." });
+    const names = v.geom === "cyl_short" ? ["\\text{radial}", "\\text{axial}"] : ["a", "b", "c"];
+    M.ex.axes.forEach((a, i) => { if (!a) { o2.push({ tex: `${names[i]}: \\text{both faces insulated (no change)}` }); return; } o2.push({ tex: `${names[i]}: L = ${fmt(a.L)}\\ \\text{m},\\ Bi = ${fmt(a.Bi)},\\ Fo = ${fmt(M.alpha * t / a.L ** 2)}` }); });
+    o2.push({ tex: `T_{center} = ${fmt(Tof(exTheta(t, [0, 0, 0])))}\\ ^\\circ\\text{C}` });
+  }
+  setReadout($("#ro2"), o2);
+}
+function timeExact(s, Ttar) {
+  const f = tt => Tof(exTheta(tt, M.ex.type === "1d" ? [s] : [s, 0, 0])) - Ttar;
+  const n = 400; let prev = f(1e-9 * M.tmax);
+  for (let i = 1; i <= n; i++) { const t1 = M.tmax * i / n, cur = f(t1); if (prev * cur <= 0) return bisect(f, M.tmax * (i - 1) / n, t1); prev = cur; }
+  return NaN;
+}
+
+/* ---------- picture ---------- */
+function Tcol(T) { return cmap((T - M.Tlo) / (M.Thi - M.Tlo)); }
+function picture(t, T) {
+  const cv = $("#pic"); const { ctx, W, H } = setupCanvas(cv); const { v, g } = M; const ph = clock.phase || 0;
+  ctx.clearRect(0, 0, W, H);
+  const cx = W * 0.42, cy = H * 0.5;
+  // fluid backdrop
+  ctx.fillStyle = "#14273d"; ctx.fillRect(0, 0, W * 0.84, H);
+  if (v.split) { const y0 = cy - 0; ctx.fillStyle = "#1d3a5c"; ctx.fillRect(0, y0, W * 0.84, H - y0); label(ctx, `zone 1: h₁ = ${fmtPlain(v.h1)}, T∞,1 = ${fmtPlain(v.Tinf1)} °C`, 12, H - 14, COL.fluid, "left"); label(ctx, `zone 2: h₂ = ${fmtPlain(v.h2)}, T∞,2 = ${fmtPlain(v.Tinf2)} °C`, 12, 14, COL.fluid, "left"); }
+  else label(ctx, `fluid: h = ${fmtPlain(v.h1)} W/m²K, T∞ = ${fmtPlain(v.Tinf1)} °C`, 12, 14, COL.fluid, "left");
+  if (v.rad) label(ctx, `surroundings T_sur = ${fmtPlain(v.Tsur)} K`, W * 0.84 - 10, 14, COL.rad, "right");
+  colorBar(ctx, W * 0.87, 40, 18, H - 90, M.Tlo, M.Thi);
+  // reference flux for arrow scaling
+  const K = x => x + 273.15;
+  const qconv = (Ts, z) => (z === 2 ? M.U2 * (Ts - M.Tinf2) : M.U1 * (Ts - v.Tinf1));
+  const qrad = Ts => v.rad ? v.eps * SIGMA * (K(Ts) ** 4 - v.Tsur ** 4) : 0;
+  const qref = Math.max(1e-9, Math.abs(qconv(v.Ti, 1)), Math.abs(qconv(v.Ti, 2)), Math.abs(qrad(v.Ti)), v.heat ? Math.abs(v.qs) : 0);
+  const paths = [];
+  const zoneOf = (y) => (v.split ? (y > cy ? 1 : 2) : 1);
+  const radOn = z => v.rad && (!v.split || v.radzone === "all" || (v.radzone === "z1" && z === 1) || (v.radzone === "z2" && z === 2));
+  const addConv = (x, y, nx, ny, Ts, len = 70) => {
+    const z = zoneOf(y); const q = qconv(Ts, z);
+    if (Math.abs(q) > 0) { const sgn = Math.sign(q); paths.push({ x0: sgn > 0 ? x + nx * 4 : x + nx * (len + 4), y0: sgn > 0 ? y + ny * 4 : y + ny * (len + 4), dx: nx * sgn, dy: ny * sgn, len, mag: Math.abs(q) / qref, color: COL.hot, spacing: 24 }); }
+    if (radOn(z)) { const qr = qrad(Ts); if (Math.abs(qr) > 0) { const sgn = Math.sign(qr); const ox = -ny * 9, oy = nx * 9; paths.push({ x0: (sgn > 0 ? x + nx * 4 : x + nx * (len + 4)) + ox, y0: (sgn > 0 ? y + ny * 4 : y + ny * (len + 4)) + oy, dx: nx * sgn, dy: ny * sgn, len, mag: Math.abs(qr) / qref, color: COL.rad, kind: "zig", spacing: 34, alen: 9 }); } }
+  };
+  const theta = coords => { const th = exTheta(t, coords); return th === null ? T : Tof(th); };
+  let pad = null; // {x,y,w}
+  const geom = v.geom;
+  if (["wall2", "wall1", "wallclad"].includes(geom)) {
+    const w = 170, h = 330, x0 = cx - w / 2, y0 = cy - h / 2;
+    for (let i = 0; i < w; i++) { const s = (i + 0.5) / w * 2 - 1; let sx = s; if (geom === "wall1") sx = (i + 0.5) / w - 1; ctx.fillStyle = Tcol(M.ex ? theta([geom === "wall1" ? Math.abs(sx) : s]) : T); ctx.fillRect(x0 + i, y0, 1.3, h); }
+    ctx.strokeStyle = "#c9d4df"; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, w, h);
+    if (geom === "wallclad") { ctx.fillStyle = "#8d6e63"; ctx.fillRect(x0 - 18, y0, 18, h); ctx.fillRect(x0 + w, y0, 18, h); label(ctx, "cladding", x0 - 9, y0 - 10, "#d7b29d"); label(ctx, `L₂, k₂`, x0 + w + 9, y0 - 10, "#d7b29d"); }
+    if (geom === "wall1") { hatch(ctx, x0 + w, y0, 22, h); label(ctx, "insulated", x0 + w + 11, y0 - 10); }
+    label(ctx, geom === "wall1" ? "L" : "2L", cx, y0 + h + 16);
+    const off = geom === "wallclad" ? 18 : 0; const TsL = M.ex ? theta([1]) : T;
+    for (let k = 0; k < 7; k++) { const y = y0 + 25 + k * (h - 50) / 6; addConv(x0 - off, y, -1, 0, TsL); if (geom !== "wall1") addConv(x0 + w + off, y, 1, 0, TsL); }
+    if (v.heat) pad = { x: x0, y: y0 + h, w };
+  } else if (geom === "cyl_long" || geom === "sphere" || geom === "custom") {
+    const R = 140;
+    for (let r = R; r > 0; r -= 2) { ctx.fillStyle = Tcol(M.ex ? theta([r / R]) : T); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); }
+    if (geom === "sphere") { const gr = ctx.createRadialGradient(cx - 50, cy - 50, 10, cx, cy, R); gr.addColorStop(0, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = "#c9d4df"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    label(ctx, geom === "cyl_long" ? "long cylinder (cross-section)" : geom === "sphere" ? "sphere" : "custom body", cx, cy + R + 18);
+    const Ts = M.ex ? theta([1]) : T;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + 0.1; const nx = Math.cos(a), ny = Math.sin(a); if (v.heat && ny > 0.85) continue; addConv(cx + nx * R, cy + ny * R, nx, ny, Ts, 60); }
+    if (v.heat) pad = { x: cx - 50, y: cy + R - 2, w: 100 };
+  } else if (geom === "cyl_short") {
+    const ro = v.ro, Lz = v.len; const sc = Math.min(300 / (2 * ro), 330 / Lz); const w = 2 * ro * sc, h = Lz * sc; const x0 = cx - w / 2, y0 = cy - h / 2;
+    const nx = 44, ny = 36;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const sx = (i + 0.5) / nx * 2 - 1, sy = (j + 0.5) / ny * 2 - 1; ctx.fillStyle = Tcol(M.ex ? Tof(exTheta(t, [sx, sy])) : T); ctx.fillRect(x0 + i * w / nx, y0 + j * h / ny, w / nx + 0.6, h / ny + 0.6); }
+    ctx.strokeStyle = "#c9d4df"; ctx.strokeRect(x0, y0, w, h); label(ctx, "short cylinder (side cut through the axis)", cx, y0 + h + 16);
+    const Ts = T;
+    for (let k = 0; k < 6; k++) { const y = y0 + (k + 0.5) * h / 6; addConv(x0, y, -1, 0, M.ex ? Tof(exTheta(t, [1, (y - cy) / (h / 2)])) : Ts, 60); addConv(x0 + w, y, 1, 0, M.ex ? Tof(exTheta(t, [1, (y - cy) / (h / 2)])) : Ts, 60); }
+    for (let k = 0; k < 5; k++) { const x = x0 + (k + 0.5) * w / 5; addConv(x, y0, 0, -1, M.ex ? Tof(exTheta(t, [(x - cx) / (w / 2), 1])) : Ts, 50); if (!v.heat) addConv(x, y0 + h, 0, 1, M.ex ? Tof(exTheta(t, [(x - cx) / (w / 2), 1])) : Ts, 50); }
+    if (v.heat) pad = { x: x0, y: y0 + h, w };
+  } else { // cube / prism, front view a (x) by b (y)
+    const [a, b] = g.dims; const sc = Math.min(300 / a, 300 / b); const w = a * sc, h = b * sc; const x0 = cx - w / 2, y0 = cy - h / 2; const ins = g.ins;
+    const nx = 36, ny = 36; const ax = g.axes;
+    const sOf = (i, n, axis) => { let s = (i + 0.5) / n * 2 - 1; if (ax && ax[axis] && ax[axis].oneSide) s = s; return s; };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      let sx = (i + 0.5) / nx * 2 - 1, sy = 1 - (j + 0.5) / ny * 2; // y up
+      let TT = T;
+      if (M.ex) { const c = [sx, sy, 0]; if (ax[0] && ax[0].oneSide) c[0] = (sx + 1) / 2 * 2 - 1; TT = Tof(exThetaBox(t, sx, sy)); }
+      ctx.fillStyle = Tcol(TT); ctx.fillRect(x0 + i * w / nx, y0 + j * h / ny, w / nx + 0.6, h / ny + 0.6);
+    }
+    ctx.strokeStyle = "#c9d4df"; ctx.strokeRect(x0, y0, w, h);
+    // insulated faces: axis0 -> left (first), right (second); axis1 -> bottom(first), top(second)
+    const insL = ins[0] >= 1, insR = ins[0] >= 2, insB = ins[1] >= 1, insT = ins[1] >= 2;
+    if (insL) hatch(ctx, x0 - 16, y0, 16, h); if (insR) hatch(ctx, x0 + w, y0, 16, h); if (insB) hatch(ctx, x0, y0 + h, w, 16); if (insT) hatch(ctx, x0, y0 - 16, w, 16);
+    label(ctx, `${geom === "cube" ? "cube" : "prism"}: front view (a × b)` + (ins[2] ? ` · ${ins[2]} face(s) ⊥ c insulated (front/back)` : ""), 12, 34, COL.ink, "left");
+    const Tsf = (sx, sy) => M.ex ? Tof(exThetaBox(t, sx, sy)) : T;
+    for (let k = 0; k < 5; k++) { const y = y0 + (k + 0.5) * h / 5, sy = 1 - (k + 0.5) / 5 * 2; if (!insL) addConv(x0, y, -1, 0, Tsf(-1, sy), 60); if (!insR) addConv(x0 + w, y, 1, 0, Tsf(1, sy), 60); }
+    for (let k = 0; k < 5; k++) { const x = x0 + (k + 0.5) * w / 5, sx = (k + 0.5) / 5 * 2 - 1; if (!insT) addConv(x, y0, 0, -1, Tsf(sx, 1), 50); if (!insB && !v.heat) addConv(x, y0 + h, 0, 1, Tsf(sx, -1), 50); }
+    if (v.heat) pad = { x: x0, y: y0 + h + (insB ? 16 : 0), w };
+  }
+  // heater pad
+  if (pad) {
+    hatch(ctx, pad.x, pad.y, pad.w, 14, "#ff8a80"); label(ctx, `heater pad q″ = ${fmtPlain(v.qs)} W/m²`, pad.x - 12, pad.y + 30, COL.hot, "right", "bold 12px system-ui");
+    for (let k = 0; k < 5; k++) paths.push({ x0: pad.x + (k + 0.5) * pad.w / 5, y0: pad.y + 50, dx: 0, dy: -1, len: 46, mag: Math.abs(v.qs) / qref, color: "#ff8a80", spacing: 16 });
+  }
+  // generation glow
+  if (v.gdot) {
+    const glow = 0.18 + 0.14 * Math.sin(ph * 4);
+    ctx.save(); ctx.globalAlpha = Math.max(0, glow); ctx.fillStyle = v.gdot > 0 ? "#ff7043" : "#64b5f6";
+    const N = 26; for (let i = 0; i < N; i++) { const a = i * 2.39996, rr = 18 + (i * 37 % 100); const x = cx + Math.cos(a) * rr * 0.9, y = cy + Math.sin(a) * rr * 0.9; ctx.beginPath(); ctx.arc(x, y, 4 + 2 * Math.sin(ph * 5 + i), 0, 7); ctx.fill(); }
+    ctx.restore(); label(ctx, `ġ = ${fmtPlain(v.gdot)} W/m³`, cx, cy - 4, "#ff8a65", "center", "bold 13px system-ui");
+  }
+  drawFluxPaths(ctx, paths, ph);
+  label(ctx, `T = ${fmtPlain(T, 4)} °C (lumped)`, W * 0.42, H - 14, COL.ink, "center", "bold 13px system-ui");
+}
+function exThetaBox(t, sx, sy) {
+  let th = 1; const ax = M.ex.axes; const c = [sx, sy, 0];
+  for (let i = 0; i < 3; i++) { const a = ax[i]; if (!a) continue; const s = a.oneSide ? (c[i] + 1) / 2 : Math.abs(c[i]); th *= a.s.theta(Math.min(1, Math.max(0, s)), M.alpha * t / a.L ** 2); }
+  return th;
+}
+
+/* ---------- boot ---------- */
+buildFields($("#fields"), SPEC, model);
+P1 = new Plot($("#p1"), { xlabel: "t\\ (\\text{s})", ylabel: "T\\ (^\\circ\\text{C})" });
+P2 = new Plot($("#p2"), { xlabel: "\\text{position } x/L \\text{ or } r/r_o", ylabel: "T\\ (^\\circ\\text{C})" });
+const clock = new Clock($("#tslider"), $("#play"), dt => { if (M) drawDynamic(false); });
+buildPresets($("#preset"), PRESETS, p => { setFields(p.v); model(); clock.set(0); });
+setFields(PRESETS[5].v); $("#preset").value = "5";
+model();
+window.addEventListener("resize", () => drawStatic());
+</script>
+</body></html>

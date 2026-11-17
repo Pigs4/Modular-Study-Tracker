@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Transient Conduction · Diffusion · Convection: Interactive Simulators</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d1117;color:#e6edf3}
+header{padding:38px 24px 26px;background:linear-gradient(135deg,#10243a,#0d1117);border-bottom:1px solid #1f3a57}
+header .in{max-width:1100px;margin:0 auto}
+h1{margin:0 0 6px;font-size:28px}
+.lead{color:#9fb0c0;max-width:760px;margin:0}
+main{max-width:1100px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:18px}
+a.card{display:block;text-decoration:none;color:inherit;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px 20px;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:#58a6ff;transform:translateY(-2px)}
+.num{display:inline-block;background:#1f6feb;color:#fff;border-radius:6px;padding:1px 9px;font-weight:700;margin-right:8px}
+.card h2{margin:0 0 4px;font-size:19px;display:flex;align-items:center}
+.ch{color:#8fc3ff;font-size:13px;margin-bottom:10px}
+.card p{margin:6px 0;color:#c9d4df}
+.eq{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:4px 10px;margin:10px 0;overflow-x:auto}
+ul{margin:6px 0 0 18px;padding:0;color:#9fb0c0;font-size:14px}
+.how{margin-top:26px;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 20px;color:#c9d4df}
+.how h3{margin:0 0 6px;color:#8fc3ff;font-size:16px}
+footer{max-width:1100px;margin:0 auto;padding:10px 24px 40px;color:#6e7b88;font-size:13px}
+</style></head>
+<body>
+<header><div class="in">
+<h1>Transient Conduction · Mass Diffusion · Convection</h1>
+<p class="lead">Interactive simulators for the second exam in a transport-phenomena course (Incropera Ch. 5, 6, 14). Pick a geometry, enter any conditions, and watch the temperature, concentration, and flux respond. Arrows move in the direction of the flux, and their speed and density scale with how large it is.</p>
+</div></header>
+<main>
+<div class="grid">
+  <a class="card" href="1_lumped_capacitance.html">
+    <h2><span class="num">1</span>Lumped capacitance</h2>
+    <div class="ch">Ch. 5 · items [1]–[6]</div>
+    <div class="eq">$$\rho V c\,\frac{\partial T}{\partial t}=q''_sA_{s,h}+\dot gV-\Big[h(T-T_\infty)+\varepsilon\sigma(T^4-T_{sur}^4)\Big]A_s$$</div>
+    <ul><li>Wall (both sides / one side insulated / cladding), long or short cylinder, sphere, cube, prism, custom \(V, A_s\)</li>
+    <li>Two surface zones, radiation (incl. space), heater pad, generation \(\dot g\)</li>
+    <li>\(Bi\) check; when \(Bi\ge 0.1\) the exact internal profile and one-term \(\zeta_1, C_1\)</li></ul>
+  </a>
+  <a class="card" href="2_semi_infinite_and_transient_diffusion.html">
+    <h2><span class="num">2</span>Semi-infinite solid &amp; transient diffusion</h2>
+    <div class="ch">Ch. 5 &amp; 14 · items [7], [15]</div>
+    <div class="eq">$$\frac{T-T_s}{T_i-T_s}=\operatorname{erf}\!\Big(\frac{x}{2\sqrt{\alpha t}}\Big)\qquad \frac{x_A-x_{A,s}}{x_{A,i}-x_{A,s}}=\operatorname{erf}\!\Big(\frac{x}{2\sqrt{D_{AB}t}}\Big)$$</div>
+    <ul><li>Constant \(T_s\), constant flux, convection, \(h\to\infty\)</li>
+    <li>Carburizing with Arrhenius \(D_{AB}=D_0e^{-Q/T}\); penetration depth and time-to-reach finders</li>
+    <li>Thickness check: \(\delta_p\approx2.3\sqrt{\alpha t}\) vs. the real body</li></ul>
+  </a>
+  <a class="card" href="3_steady_diffusion.html">
+    <h2><span class="num">3</span>Steady mass diffusion</h2>
+    <div class="ch">Ch. 14 · items [12]–[14], [16]</div>
+    <div class="eq">$$N_A=\frac{C_{A,1}-C_{A,2}}{R_m},\qquad C_A(0)=S\,p_A(0)$$</div>
+    <ul><li>Plain wall, cylindrical tank wall, spherical shell, tapered stopper</li>
+    <li>Face values from \(C_A\), solubility, gas \(p/\mathcal RT\), or Henry's law; two species at once</li>
+    <li>Evaporation column (moving medium) vs. the stationary approximation</li></ul>
+  </a>
+  <a class="card" href="4_convection_boundary_layer.html">
+    <h2><span class="num">4</span>Convection boundary layer</h2>
+    <div class="ch">Ch. 6 · items [8]–[11]</div>
+    <div class="eq">$$h=\frac{-k_f\,\partial T/\partial y|_{y=0}}{T_s-T_\infty},\qquad \bar h=\frac1L\int_0^L h\,dx$$</div>
+    <ul><li>Type in any given \(T(x,y)\), \(u(x,y)\), \(C_A(x,y)\): get \(h(x)\), \(\bar h\), \(\delta_t\), \(\tau_s\), \(C_f\), \(h_m\)</li>
+    <li>Flat-plate mode: air, water, oil, mercury; laminar → turbulent at \(Re_{x,c}\approx5\times10^5\)</li></ul>
+  </a>
+</div>
+<div class="how"><h3>How to use</h3>
+Each page has a <b>“load a problem”</b> menu with classic textbook/exam-style setups. Change any field (scientific notation like <code>5e-4</code> works) and everything updates live. Press <b>▶</b> to animate time-dependent problems.</div>
+</main>
+<footer>Built as a study aid. Equations follow Incropera, <i>Fundamentals of Heat and Mass Transfer</i>, 7th ed.</footer>
+</body></html>
