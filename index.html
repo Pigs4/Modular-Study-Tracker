@@ -168,7 +168,7 @@ STUDENT PREFERENCES THAT SHAPED THIS (carry over)
 
 <script>
 const R = String.raw;
-// Starting values = proficiency as of Wed Dec 16, 5:40 AM (level 0–4 → 0–100%).
+// Starting values = proficiency as of Wed Dec 16, 6:07 AM (level 0–4 → 0–100%).
 // Weights = estimated exam points, from how often each idea appears across 6 semesters of HW7
 // and the end-of-chapter study questions (16.1–16.27, 17.1–17.31).
 const WEBS = [
@@ -203,15 +203,15 @@ const WEBS = [
   ]},
   { id:"wetting", name:"Wetting & Contact Angle", ch:"Ch 17 · §17.1–17.4 · pp. 531–555", cats:[
     { name:"Young–Dupré", leaves:[
-      [R`Eq. 17.7 as a force balance at the seam`, 50, 3],
-      [R`$\frac{\gamma_{sg}-\gamma_{sl}}{\gamma_{lg}} \gt 1$ → spreading; lyophilic / lyophobic`, 50, 3],
+      [R`Eq. 17.7 as a force balance at the seam`, 75, 3],
+      [R`$\frac{\gamma_{sg}-\gamma_{sl}}{\gamma_{lg}} \gt 1$ → spreading; lyophilic / lyophobic`, 75, 3],
       [R`What wets what: Teflon, like-wets-like, Ti/Cr, $T$`, 50, 4],
       [R`Spherical cap geometry ($c$, $h$, $R$)`, 25, 2] ]},
     { name:"Measuring θ", leaves:[
       [R`Sessile drop; advancing vs. receding`, 25, 1],
       [R`Wilhelmy plate: two equations, two unknowns`, 50, 1] ]},
     { name:"Rough & Mixed Surfaces", leaves:[
-      [R`Wenzel (Eq. 17.10): roughness amplifies`, 25, 3],
+      [R`Wenzel (Eq. 17.10): roughness amplifies`, 75, 3],
       [R`Hysteresis and V-scratch pinning`, 50, 3],
       [R`Cassie (Eqs. 17.11–17.12) and rows of fibers`, 50, 4],
       [R`Superhydrophobic: duck feathers, Gore-Tex, Cassie vs. Wenzel states`, 50, 4],
@@ -245,7 +245,7 @@ const WEBS = [
   ]}
 ];
 
-const KEY = "thermoExam7Tracker.v2";           // new key = fresh start at the tracker values
+const KEY = "thermoExam7Tracker.v3";           // new key = fresh start at the tracker values
 const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
 let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
