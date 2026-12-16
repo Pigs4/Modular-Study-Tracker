@@ -1,73 +1,379 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
-<title>Transient Conduction · Diffusion · Convection: Interactive Simulators</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<!DOCTYPE html>
+<!--
+==========================================================================================
+ REBUILD GUIDE — read this first when asked to "rebuild this tracker for <another class>"
+==========================================================================================
+WHAT THIS IS
+  A weighted proficiency tracker (index.html) for one exam. Swap in a new class by replacing
+  const WEBS (and the title/header text and storage KEY). Current class: MSE 3001 Applied
+  Chemical Thermodynamics, Exam 7 (Ch 16–17). KaTeX is bundled in /katex (the CDN is blocked in the build session),
+  so everything works offline from a local folder or zip.
+
+HOW TO BUILD ONE FOR A NEW CLASS
+  1. Gather the course's own sources: syllabus, formula sheet(s), past exams + keys,
+     homework, lecture notes, textbook. Rules and content come from these, never from
+     general knowledge. Note the source for anything non-obvious.
+  2. List every examinable topic. Mark what is on the formula sheet (know it cold),
+     what is core but not on the sheet (memorize), and what is out of scope (say so).
+  3. Build the hierarchy (see SCOPE GRADIENT below). Topic cards → categories → subtopics.
+  4. Weight each leaf by its estimated exam points (from past exams/keys and homework ↔
+     exam overlap). Keep the weights roughly summing to a full exam.
+  5. Starting % = current mastery (levels 0–4 → 0/25/50/75/100). Bump the storage KEY
+     (e.g. "<class>Tracker.v1") whenever starting values change so old saves don't override.
+  6. Give the student "🎨 Update: Web → Category → Subtopic: X%" lines during study,
+     using the EXACT card labels as they appear on the web.
+
+SCOPE GRADIENT (the most important rule)
+  • Don't stop at 3 layers if the material needs more. Use as many layers as the ideas need.
+  • Every node must be a direct subset of the node above it: each idea supports its parent,
+    and no level is skipped. Bad: Convection → "Thickness vs. x and u∞" (skips a level).
+    Good: Convection → Boundary Layers → "Thickness vs. x and u∞".
+  • Siblings should be the same kind and size of idea (no mixing a whole method with one
+    detail of another method at the same level).
+  • Leaves are concrete, testable skills ("set up the lumped energy balance"), not vague
+    themes ("transient stuff").
+  • NOTE: the current renderer draws exactly 3 levels (center topic → category pills →
+    leaf cards). For deeper trees, extend WEBS to nested {name, children:[...]} and make
+    the web view recurse (or open a sub-web when a category is clicked). Don't flatten
+    the hierarchy to fit the renderer.
+
+DATA FORMAT (index.html, const WEBS)
+  { id, name, ch: "chapter · sections · pages" (shown on the card), cats:[ { name, leaves:[ [R`label`, startPercent, weightPoints], ... ] } ] }
+  • R = String.raw, so LaTeX backslashes need no escaping: R`$q''_s = -k_f\,\partial T/\partial y$`.
+
+TEXT / MATH STYLE (all files)
+  • All math in KaTeX ($...$): subscripts as $T_s$, never raw "T_s" or "Ts" in HTML text.
+  • In HTML text use \lt and \gt inside math, never a bare "<" (it breaks innerHTML).
+  • Use "vs." and plain words; no stray underscores, broken symbols or unrendered "$".
+  • Verify by screenshotting the pages (headless Chrome) before shipping.
+
+STUDENT PREFERENCES THAT SHAPED THIS (carry over)
+  Concise replies · LaTeX math · setups before solving · one method per problem ·
+  fully specified, exam-format questions with a "📍 Web → Category → Subtopic" location ·
+  say plainly when the student is right · flag what isn't worth their time.
+==========================================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermo Exam 7 — Proficiency Tracker</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d1117;color:#e6edf3}
-header{padding:38px 24px 26px;background:linear-gradient(135deg,#10243a,#0d1117);border-bottom:1px solid #1f3a57}
-header .in{max-width:1100px;margin:0 auto}
-h1{margin:0 0 6px;font-size:28px}
-.lead{color:#9fb0c0;max-width:760px;margin:0}
-main{max-width:1100px;margin:0 auto;padding:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:18px}
-a.card{display:block;text-decoration:none;color:inherit;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px 20px;transition:border-color .15s,transform .15s}
-a.card:hover{border-color:#58a6ff;transform:translateY(-2px)}
-.num{display:inline-block;background:#1f6feb;color:#fff;border-radius:6px;padding:1px 9px;font-weight:700;margin-right:8px}
-.card h2{margin:0 0 4px;font-size:19px;display:flex;align-items:center}
-.ch{color:#8fc3ff;font-size:13px;margin-bottom:10px}
-.card p{margin:6px 0;color:#c9d4df}
-.eq{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:4px 10px;margin:10px 0;overflow-x:auto}
-ul{margin:6px 0 0 18px;padding:0;color:#9fb0c0;font-size:14px}
-.how{margin-top:26px;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 20px;color:#c9d4df}
-.how h3{margin:0 0 6px;color:#8fc3ff;font-size:16px}
-footer{max-width:1100px;margin:0 auto;padding:10px 24px 40px;color:#6e7b88;font-size:13px}
-</style></head>
+  :root{
+    --bg:#0d0f14; --bg2:#141822; --panel:#191d28; --line:#2c3242; --text:#e9ecf3; --muted:#98a0b3;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(1200px 700px at 50% -10%, #1b2132 0%, var(--bg) 60%);color:var(--text);
+       font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  .view{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+  .view.hidden{opacity:0;transform:translateY(14px) scale(.985);pointer-events:none}
+  header{display:flex;align-items:center;gap:16px;padding:18px 28px 10px}
+  h1{font-size:clamp(18px,1.6vw,26px);margin:0;font-weight:700;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:clamp(12px,.9vw,14px)}
+  .spacer{flex:1}
+  button{font:inherit}
+  .btn{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;
+       transition:background .2s,color .2s,border-color .2s}
+  .btn:hover{color:var(--text);border-color:#4a5268;background:#202536}
+  .bars{padding:0 28px 6px;display:grid;gap:8px}
+  .barrow{display:grid;grid-template-columns:minmax(140px,220px) 1fr 56px;align-items:center;gap:14px;font-size:clamp(12px,.95vw,15px)}
+  .barrow .lbl{color:var(--muted)} .barrow.main .lbl{color:var(--text);font-weight:600}
+  .track{height:12px;background:#232838;border-radius:999px;overflow:hidden}
+  .barrow.main .track{height:18px}
+  .fill{height:100%;border-radius:inherit;transition:width .5s var(--ease),background .5s}
+  .pct{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  /* Home */
+  .cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);padding:clamp(14px,2.2vw,36px) 28px 28px;align-content:start}
+  @media (max-width:900px){.cards{grid-template-columns:1fr;overflow:auto;align-content:start}}
+  .card{background:linear-gradient(180deg,#1b2030,#151925);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,1.8vw,28px);
+        cursor:pointer;display:flex;flex-direction:column;gap:14px;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;
+        opacity:0;transform:translateY(16px)}
+  .card.in{opacity:1;transform:none}
+  .card:hover{transform:translateY(-4px);border-color:#4a5268;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .card h2{margin:0;font-size:clamp(17px,1.5vw,24px)}
+  .ringwrap{display:flex;align-items:center;gap:18px}
+  .ring{width:clamp(90px,8vw,130px);height:auto;flex:none}
+  .ring circle{transition:stroke-dashoffset .8s var(--ease),stroke .5s}
+  .cats{display:grid;gap:9px}
+  .catrow{display:grid;grid-template-columns:1fr 90px 40px;gap:10px;align-items:center;font-size:clamp(12px,.9vw,14px);color:var(--muted)}
+  .catrow .track{height:8px}
+  .open{color:var(--muted);font-size:13px;margin-top:auto}
+.share{color:var(--muted);font-size:clamp(12px,.9vw,14px);margin-top:-8px}
+  .next{margin:10px 28px 0;background:#151925;border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:6px}
+  .nexthead{font-weight:700;font-size:clamp(13px,1vw,15px)} .nexthead span{color:var(--muted);font-weight:500;font-size:.85em}
+  .nextrow{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-size:clamp(12px,.9vw,14px);color:var(--muted);cursor:pointer;padding:3px 6px;border-radius:8px}
+  .nextrow:hover{background:#1e2333;color:var(--text)} .nextrow b{color:var(--text);font-weight:600}
+  .dot{width:12px;height:12px;border-radius:50%} .gain{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cards{padding-top:clamp(10px,1.4vw,22px) !important;overflow:auto;min-height:0}
+  /* Web */
+  .stage{position:relative;flex:1;margin:0 16px 8px;min-height:0}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .stage line{stroke:#2f3546;stroke-width:2;transition:opacity .5s}
+  .stage line.c{stroke:#3b4256;stroke-width:3}
+  .node{position:absolute;transform:translate(-50%,-50%) scale(.8);opacity:0;color:#fff;text-align:center;
+        transition:opacity .45s var(--ease),transform .45s var(--ease),background .4s,box-shadow .2s;user-select:none}
+  .node.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .center{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:750;
+          box-shadow:0 0 0 4px var(--bg),0 10px 40px rgba(0,0,0,.45);padding:10px}
+  .center .t{font-size:clamp(13px,1.15vw,18px);line-height:1.2}
+  .center .p{font-size:clamp(15px,1.4vw,22px);margin-top:6px}
+  .cat{border-radius:999px;padding:9px 18px;font-weight:700;box-shadow:0 0 0 3px var(--bg);white-space:nowrap}
+  .cat .t{font-size:clamp(12px,1vw,15px)} .cat .p{font-size:clamp(11px,.85vw,13px);opacity:.9;font-weight:600}
+  .leaf{border-radius:14px;padding:9px 12px 8px;cursor:pointer;box-shadow:0 0 0 2px var(--bg),0 6px 18px rgba(0,0,0,.3)}
+  .leaf:hover{box-shadow:0 0 0 2px #fff8,0 10px 24px rgba(0,0,0,.4)}
+  .leaf .t{font-size:clamp(11px,.88vw,14px);font-weight:650;line-height:1.3}
+  .leaf .t .katex{font-size:1.05em;display:inline-block;white-space:nowrap}
+  .leaf .p{font-size:clamp(10.5px,.8vw,12.5px);opacity:.9;margin-top:4px;font-variant-numeric:tabular-nums}
+  .leaf .pips{display:flex;gap:3px;justify-content:center;margin-top:5px}
+  .leaf .pip{width:14px;height:4px;border-radius:2px;background:#ffffff40;transition:background .3s}
+  .leaf .pip.on{background:#fff}
+  .bump{animation:bump .35s var(--ease)}
+  @keyframes bump{50%{transform:translate(-50%,-50%) scale(1.06)}}
+  footer{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;padding:6px 28px 14px;color:var(--muted);font-size:clamp(11px,.85vw,13px)}
+  .legend{display:flex;align-items:center;gap:8px}
+  .grad{width:150px;height:9px;border-radius:5px;background:linear-gradient(90deg,hsl(0,72%,46%),hsl(45,78%,46%),hsl(80,62%,42%),hsl(125,55%,38%))}
+</style>
+</head>
 <body>
-<header><div class="in">
-<h1>Transient Conduction · Mass Diffusion · Convection</h1>
-<p class="lead">Interactive simulators for the second exam in a transport-phenomena course (Incropera Ch. 5, 6, 14). Pick a geometry, enter any conditions, and watch the temperature, concentration, and flux respond. Arrows move in the direction of the flux, and their speed and density scale with how large it is.</p>
-</div></header>
-<main>
-<div class="grid">
-  <a class="card" href="1_lumped_capacitance.html">
-    <h2><span class="num">1</span>Lumped capacitance</h2>
-    <div class="ch">Ch. 5 · items [1]–[6]</div>
-    <div class="eq">$$\rho V c\,\frac{\partial T}{\partial t}=q''_sA_{s,h}+\dot gV-\Big[h(T-T_\infty)+\varepsilon\sigma(T^4-T_{sur}^4)\Big]A_s$$</div>
-    <ul><li>Wall (both sides / one side insulated / cladding), long or short cylinder, sphere, cube, prism, custom \(V, A_s\)</li>
-    <li>Two surface zones, radiation (incl. space), heater pad, generation \(\dot g\)</li>
-    <li>\(Bi\) check; when \(Bi\ge 0.1\) the exact internal profile and one-term \(\zeta_1, C_1\)</li></ul>
-  </a>
-  <a class="card" href="2_semi_infinite_and_transient_diffusion.html">
-    <h2><span class="num">2</span>Semi-infinite solid &amp; transient diffusion</h2>
-    <div class="ch">Ch. 5 &amp; 14 · items [7], [15]</div>
-    <div class="eq">$$\frac{T-T_s}{T_i-T_s}=\operatorname{erf}\!\Big(\frac{x}{2\sqrt{\alpha t}}\Big)\qquad \frac{x_A-x_{A,s}}{x_{A,i}-x_{A,s}}=\operatorname{erf}\!\Big(\frac{x}{2\sqrt{D_{AB}t}}\Big)$$</div>
-    <ul><li>Constant \(T_s\), constant flux, convection, \(h\to\infty\)</li>
-    <li>Carburizing with Arrhenius \(D_{AB}=D_0e^{-Q/T}\); penetration depth and time-to-reach finders</li>
-    <li>Thickness check: \(\delta_p\approx2.3\sqrt{\alpha t}\) vs. the real body</li></ul>
-  </a>
-  <a class="card" href="3_steady_diffusion.html">
-    <h2><span class="num">3</span>Steady mass diffusion</h2>
-    <div class="ch">Ch. 14 · items [12]–[14], [16]</div>
-    <div class="eq">$$N_A=\frac{C_{A,1}-C_{A,2}}{R_m},\qquad C_A(0)=S\,p_A(0)$$</div>
-    <ul><li>Plain wall, cylindrical tank wall, spherical shell, tapered stopper</li>
-    <li>Face values from \(C_A\), solubility, gas \(p/\mathcal RT\), or Henry's law; two species at once</li>
-    <li>Evaporation column (moving medium) vs. the stationary approximation</li></ul>
-  </a>
-  <a class="card" href="4_convection_boundary_layer.html">
-    <h2><span class="num">4</span>Convection boundary layer</h2>
-    <div class="ch">Ch. 6 · items [8]–[11]</div>
-    <div class="eq">$$h=\frac{-k_f\,\partial T/\partial y|_{y=0}}{T_s-T_\infty},\qquad \bar h=\frac1L\int_0^L h\,dx$$</div>
-    <ul><li>Type in any given \(T(x,y)\), \(u(x,y)\), \(C_A(x,y)\): get \(h(x)\), \(\bar h\), \(\delta_t\), \(\tau_s\), \(C_f\), \(h_m\)</li>
-    <li>Flat-plate mode: air, water, oil, mercury; laminar → turbulent at \(Re_{x,c}\approx5\times10^5\)</li></ul>
-  </a>
-</div>
-<div class="how"><h3>How to use</h3>
-Each page has a <b>“load a problem”</b> menu with classic textbook/exam-style setups. Change any field (scientific notation like <code>5e-4</code> works) and everything updates live. Press <b>▶</b> to animate time-dependent problems.</div>
-</main>
-<footer>Built as a study aid. Equations follow Incropera, <i>Fundamentals of Heat and Mass Transfer</i>, 7th ed.</footer>
-</body></html>
+
+<section class="view" id="home">
+  <header>
+    <div><h1>Applied Chemical Thermodynamics · Exam 7</h1><div class="sub">Ch 16–17 · Wed, Dec 16 · 9:00 AM — click a topic to open its web</div></div>
+    <div class="spacer"></div>
+    <button class="btn" id="resetAll">Reset to starting values</button>
+  </header>
+  <div class="bars" id="homeBars"></div>
+  <div class="next" id="next"></div>
+  <div class="cards" id="cards"></div>
+  <footer><span>Green = proficient · Red = not yet. Scores are weighted by each subtopic's estimated exam points.</span>
+    <span class="legend">0% <span class="grad"></span> 100%</span></footer>
+</section>
+
+<section class="view hidden" id="web">
+  <header>
+    <button class="btn" id="back">← All topics</button>
+    <h1 id="webTitle"></h1>
+    <div class="spacer"></div>
+  </header>
+  <div class="bars" id="webBars"></div>
+  <div class="stage" id="stage"><svg id="lines"></svg></div>
+  <footer><span><b>Click</b> a subtopic to raise it 25% · <b>Shift-click</b> or <b>right-click</b> to lower it · saves in this browser</span>
+    <span class="legend">0% <span class="grad"></span> 100%</span></footer>
+</section>
+
+<script>
+const R = String.raw;
+// Starting values = proficiency as of Wed Dec 16, ~5:00 AM (level 0–4 → 0–100%).
+// Weights = estimated exam points, from how often each idea appears across 6 semesters of HW7
+// and the end-of-chapter study questions (16.1–16.27, 17.1–17.31).
+const WEBS = [
+  { id:"curvature", name:"Curvature & Particle Size", ch:"Ch 16 · §16.1–16.2 · pp. 507–515", cats:[
+    { name:"Kelvin Equation", leaves:[
+      [R`Read Eq. 16.1: sign of $r$ → $p$ vs. $p_\infty$ (convex / flat / concave)`, 50, 4],
+      [R`Assumptions in the Kelvin derivation`, 25, 2],
+      [R`Kelvin math setup (e.g. crevice vs. relative humidity)`, 25, 4] ]},
+    { name:"Vapor Transport Effects", leaves:[
+      [R`Ostwald ripening of droplets`, 50, 2],
+      [R`Clouds need dust; supercooled droplets stay liquid`, 25, 2],
+      [R`Bergeron–Wegener ($p_{water} \gt p_{ice}$)`, 0, 1],
+      [R`Concave bridges condense below saturation`, 25, 2] ]},
+    { name:"Melting & Solubility", leaves:[
+      [R`Small particles melt lower (Eq. 16.2; Gibbs–Duhem analogy)`, 50, 3],
+      [R`Small particles are more soluble`, 25, 3] ]}
+  ]},
+  { id:"surface", name:"Surface Composition & Surfactants", ch:"Ch 16 · §16.3–16.4 · pp. 515–530", cats:[
+    { name:"Gibbs Adsorption", leaves:[
+      [R`Dividing surface; meaning and units of $\Gamma_{2(\sigma)}$`, 50, 2],
+      [R`Sign of $\Gamma_{2(\sigma)}$ from the slope of $\gamma$ vs. $\ln a_2$`, 25, 4] ]},
+    { name:"Segregation Examples", leaves:[
+      [R`Ethanol in water: why $\gamma$ is nonlinear`, 50, 2],
+      [R`Tears of wine / Marangoni flow`, 75, 1],
+      [R`Sulfur in steel: $\gamma$ vs. $T$, weld pools`, 50, 4],
+      [R`Salts: ions avoid the surface ($\Gamma_2 \lt 0$)`, 50, 1] ]},
+    { name:"Surfactants", leaves:[
+      [R`Amphipathic structure; why $\gamma$ drops so much`, 75, 3],
+      [R`CMC, micelles, how soap lifts dirt`, 75, 3],
+      [R`Foam stability and antifoaming agents`, 50, 3],
+      [R`Froth flotation additives`, 50, 2] ]}
+  ]},
+  { id:"wetting", name:"Wetting & Contact Angle", ch:"Ch 17 · §17.1–17.4 · pp. 531–555", cats:[
+    { name:"Young–Dupré", leaves:[
+      [R`Eq. 17.7 as a force balance at the seam`, 50, 3],
+      [R`$\frac{\gamma_{sg}-\gamma_{sl}}{\gamma_{lg}} \gt 1$ → spreading; lyophilic / lyophobic`, 25, 3],
+      [R`What wets what: Teflon, like-wets-like, Ti/Cr, $T$`, 25, 4],
+      [R`Spherical cap geometry ($c$, $h$, $R$)`, 25, 2] ]},
+    { name:"Measuring θ", leaves:[
+      [R`Sessile drop; advancing vs. receding`, 25, 1],
+      [R`Wilhelmy plate: two equations, two unknowns`, 50, 1] ]},
+    { name:"Rough & Mixed Surfaces", leaves:[
+      [R`Wenzel (Eq. 17.10): roughness amplifies`, 25, 3],
+      [R`Hysteresis and V-scratch pinning`, 50, 3],
+      [R`Cassie (Eqs. 17.11–17.12) and rows of fibers`, 50, 4],
+      [R`Superhydrophobic: duck feathers, Gore-Tex, Cassie vs. Wenzel states`, 50, 4],
+      [R`Liquid lens on a liquid (§17.4)`, 25, 1] ]}
+  ]},
+  { id:"grains", name:"Grain Boundaries & Solid Surface Energy", ch:"Ch 17 · §17.5–17.6 · pp. 555–567", cats:[
+    { name:"Boundary Structure", leaves:[
+      [R`Edge vs. screw dislocations`, 25, 2],
+      [R`Low- vs. high-angle ($\approx 15°$); tilt vs. twist`, 50, 2],
+      [R`Coincidence boundaries, twins, recrystallization`, 25, 3] ]},
+    { name:"Dihedral Angles", leaves:[
+      [R`Law of sines (Eq. 17.13); why $120°$`, 50, 3],
+      [R`Second phase coats boundaries (Eq. 17.14)`, 25, 2],
+      [R`Hot shortness (FeS, Mn fix; Bi in Cu)`, 25, 3],
+      [R`Thermal etching (Eq. 17.15)`, 25, 3] ]},
+    { name:"Measuring Solid γ", leaves:[
+      [R`Zero creep: setup, heat treatment, Eq. 17.17`, 50, 4],
+      [R`Multiphase equilibrium: three angles`, 50, 3],
+      [R`Trends: $\gamma_{ss} \approx \frac{1}{3}\gamma_{sg}$, solid $\gt$ liquid, rises with $T_m$`, 25, 3] ]}
+  ]},
+  { id:"sintering", name:"Sintering", ch:"Ch 17 · §17.7 · pp. 567–579", cats:[
+    { name:"Stages", leaves:[
+      [R`Initial: necks form by Kelvin, no shrinkage`, 50, 1],
+      [R`Intermediate: boundary diffusion, $161°$, open pores`, 50, 1],
+      [R`Final: closed pores at $\approx 92\%$ density`, 50, 1] ]},
+    { name:"Grain Growth & Pores", leaves:[
+      [R`Grain growth: big grains eat small ones`, 50, 1],
+      [R`Pore drag, coarsening, pores trapped in grains`, 25, 1] ]},
+    { name:"Reaching Full Density", leaves:[
+      [R`Particle size, two-step firing, atmosphere, MgO in Al$_2$O$_3$`, 25, 1] ]}
+  ]}
+];
+
+const KEY = "thermoExam7Tracker.v1";           // new key = fresh start at the tracker values
+const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
+let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
+
+// red → amber → green
+const color = p => { const h = p*1.25; const l = p>90?38:44; return `hsl(${h.toFixed(0)},${p>90?56:72}%,${l}%)`; };
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+const leafVals = w => w.cats.flatMap((c,ci)=>c.leaves.map((l,li)=>({p:state[`${w.id}|${ci}|${li}`],w:l[2]})));
+const wavg = a => { const t=a.reduce((s,x)=>s+x.w,0); return t? a.reduce((s,x)=>s+x.p*x.w,0)/t : 0; };
+const wsum = a => a.reduce((s,x)=>s+x.w,0);
+const catScore = (w,ci) => wavg(w.cats[ci].leaves.map((l,li)=>({p:state[`${w.id}|${ci}|${li}`],w:l[2]})));
+const webScore = w => wavg(leafVals(w));
+const allScore = () => wavg(WEBS.flatMap(leafVals));
+const TOTALW = () => wsum(WEBS.flatMap(leafVals));
+const bar = (label,p,main) => `<div class="barrow${main?" main":""}"><span class="lbl">${label}</span><div class="track"><div class="fill" style="width:${p}%;background:${color(p)}"></div></div><span class="pct">${Math.round(p)}%</span></div>`;
+const math = el => { if (window.renderMathInElement) renderMathInElement(el,{delimiters:[{left:"$",right:"$",display:false}],throwOnError:false}); };
+
+/* ---------- Home ---------- */
+function ring(p){
+  const r=44, c=2*Math.PI*r, off=c*(1-p/100);
+  return `<svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="#262c3c" stroke-width="11"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="${color(p)}" stroke-width="11" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 55 55)"/>
+    <text x="55" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="#e9ecf3">${Math.round(p)}%</text></svg>`;
+}
+function renderHome(animate){
+  document.getElementById("homeBars").innerHTML = bar("Whole exam (weighted)", allScore(), true);
+  const items=[]; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>{const p=state[`${w.id}|${ci}|${li}`]; items.push({w,c,l,p,gain:l[2]*(100-p)/100});})));
+  items.sort((a,b)=>b.gain-a.gain);
+  const nx=document.getElementById("next");
+  nx.innerHTML=`<div class="nexthead">Highest payoff next <span>(points still on the table = weight × what's left)</span></div>`+
+    items.slice(0,6).map(it=>`<div class="nextrow" data-id="${it.w.id}"><span class="dot" style="background:${color(it.p)}"></span><span class="path">${it.w.name} → ${it.c.name} → <b>${it.l[0]}</b></span><span class="gain">${it.p}% · ≈${it.l[2]} pts · +${it.gain.toFixed(1)} available</span></div>`).join("");
+  nx.querySelectorAll(".nextrow").forEach(r=>r.onclick=()=>openWeb(r.dataset.id)); math(nx);
+  const cards = document.getElementById("cards");
+  cards.innerHTML = WEBS.map(w=>`<div class="card" data-id="${w.id}">
+      <h2>${w.name}</h2><div class="share">${w.ch} · ≈${Math.round(100*wsum(leafVals(w))/TOTALW())}% of the exam's points</div>
+      <div class="ringwrap">${ring(webScore(w))}
+        <div class="cats" style="flex:1">${w.cats.map((c,ci)=>{const p=catScore(w,ci);return `<div class="catrow"><span>${c.name}</span><div class="track"><div class="fill" style="width:${p}%;background:${color(p)}"></div></div><span class="pct">${Math.round(p)}%</span></div>`}).join("")}</div>
+      </div>
+      <div class="open">Open web →</div></div>`).join("");
+  math(cards);
+  cards.querySelectorAll(".card").forEach((el,i)=>{
+    el.onclick = ()=>openWeb(el.dataset.id);
+    if(animate) setTimeout(()=>el.classList.add("in"), 80+i*90); else el.classList.add("in");
+  });
+}
+
+/* ---------- Web ---------- */
+let current = null;
+function openWeb(id){
+  current = WEBS.find(w=>w.id===id);
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("web").classList.remove("hidden");
+  document.getElementById("webTitle").textContent = current.name;
+  buildWeb();
+}
+function backHome(){
+  document.getElementById("web").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  renderHome(true);
+}
+function renderWebBars(){
+  document.getElementById("webBars").innerHTML = bar("Whole exam (weighted)", allScore(), false) + bar(current.name, webScore(current), true);
+}
+function buildWeb(){
+  const stage = document.getElementById("stage");
+  stage.querySelectorAll(".node").forEach(n=>n.remove());
+  renderWebBars();
+  const w = current, nodes = [];
+  const mk = (cls, html) => { const d=document.createElement("div"); d.className="node "+cls; d.innerHTML=html; stage.appendChild(d); nodes.push(d); return d; };
+  const center = mk("center", `<div class="t">${w.name.replace(" & ","<br>&amp; ")}</div><div class="p"></div>`);
+  center.dataset.role="center";
+  w.cats.forEach((c,ci)=>{
+    const cat = mk("cat", `<div class="t">${c.name}</div><div class="p"></div>`); cat.dataset.cat=ci;
+    c.leaves.forEach((l,li)=>{
+      const key=`${w.id}|${ci}|${li}`;
+      const leaf = mk("leaf", `<div class="t">${l[0]}</div><div class="p"></div><div class="pips">${"<span class='pip'></span>".repeat(4)}</div>`);
+      leaf.dataset.key=key; leaf.dataset.cat=ci; leaf.dataset.leaf=li; leaf.dataset.w=l[2];
+      const step = d => { state[key]=Math.max(0,Math.min(100,state[key]+d)); save(); paint(); leaf.classList.remove("bump"); void leaf.offsetWidth; leaf.classList.add("bump"); };
+      leaf.addEventListener("click", e=>step(e.shiftKey?-25:25));
+      leaf.addEventListener("contextmenu", e=>{ e.preventDefault(); step(-25); });
+    });
+  });
+  math(stage);
+  layout(); paint();
+  nodes.forEach((n,i)=>setTimeout(()=>n.classList.add("show"), 40+i*28));
+}
+function paint(){
+  const w=current, stage=document.getElementById("stage");
+  stage.querySelectorAll(".leaf").forEach(n=>{
+    const p=state[n.dataset.key]; n.style.background=color(p); n.querySelector(".p").textContent=`${p}%  ·  ≈${n.dataset.w} pts`;
+    n.querySelectorAll(".pip").forEach((pip,i)=>pip.classList.toggle("on", p>=(i+1)*25));
+  });
+  stage.querySelectorAll(".cat").forEach(n=>{ const p=catScore(w,+n.dataset.cat); n.style.background=color(p); n.querySelector(".p").textContent=Math.round(p)+"%"; });
+  const c=stage.querySelector(".center"), p=webScore(w); c.style.background=color(p); c.querySelector(".p").textContent=Math.round(p)+"%";
+  renderWebBars();
+}
+function layout(){
+  if(!current) return;
+  const stage=document.getElementById("stage"), W=stage.clientWidth, H=stage.clientHeight, cx=W/2, cy=H/2;
+  const w=current, N=w.cats.reduce((s,c)=>s+c.leaves.length,0);
+  const leafW = Math.max(150, Math.min(240, W*0.15));
+  stage.querySelectorAll(".leaf").forEach(n=>n.style.width=leafW+"px");
+  const leafH = Math.max(...[...stage.querySelectorAll(".leaf")].map(n=>n.offsetHeight), 60);
+  const R2x = W/2 - leafW/2 - 8, R2y = H/2 - leafH/2 - 6;
+  const R1x = R2x*0.47, R1y = R2y*0.47;
+  const D = Math.max(110, Math.min(180, Math.min(W,H)*0.22));
+  const center = stage.querySelector(".center"); center.style.width=center.style.height=D+"px"; center.style.left=cx+"px"; center.style.top=cy+"px";
+  let slot=0, svg="";
+  w.cats.forEach((c,ci)=>{
+    const angs=c.leaves.map((_,li)=>-Math.PI/2 + (slot+li+0.5)*2*Math.PI/N - Math.PI/N*0.5); slot+=c.leaves.length;
+    const a=avg(angs), x1=cx+R1x*Math.cos(a), y1=cy+R1y*Math.sin(a);
+    const cat=stage.querySelector(`.cat[data-cat="${ci}"]`); cat.style.left=x1+"px"; cat.style.top=y1+"px";
+    svg+=`<line class="c" x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}"/>`;
+    angs.forEach((b,li)=>{
+      const x2=cx+R2x*Math.cos(b), y2=cy+R2y*Math.sin(b);
+      const leaf=stage.querySelector(`.leaf[data-cat="${ci}"][data-leaf="${li}"]`); leaf.style.left=x2+"px"; leaf.style.top=y2+"px";
+      svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    });
+  });
+  document.getElementById("lines").innerHTML=svg;
+}
+
+let rt; addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(layout,120); });
+document.getElementById("back").onclick = backHome;
+addEventListener("keydown", e=>{ if(e.key==="Escape" && current && !document.getElementById("web").classList.contains("hidden")) backHome(); });
+document.getElementById("resetAll").onclick = ()=>{ if(confirm("Reset every topic to its starting value?")){ state=defaults(); save(); renderHome(false); } };
+addEventListener("DOMContentLoaded", ()=>renderHome(true));
+</script>
+</body>
+</html>
