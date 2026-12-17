@@ -191,11 +191,11 @@ const WEBS = [
   ]},
   { id:"friction", name:"Friction", ch:"Q1 · Lecture 24 · HW 10 #8–10 · Friction Practice 1–5", cats:[
     { name:"Dry Friction Rules", leaves:[
-      [R`$F \le \mu_s N$; $F$ opposes the impending slip`, 50, 0.75],
-      [R`Unknown state: assume static, solve $F$, check vs. $\mu_s N$, else $F=\mu_k N$`, 50, 1],
+      [R`$F \le \mu_s N$; $F$ opposes the impending slip`, 75, 0.75],
+      [R`Unknown state: assume static, solve $F$, check vs. $\mu_s N$, else $F=\mu_k N$`, 75, 1],
       [R`Friction angle $\phi=\tan^{-1}\mu$`, 25, 0.25] ]},
     { name:"Single-Body Problems", leaves:[
-      [R`Incline: max angle, or range of $P$ / $m$ (slip up vs. slip down)`, 25, 1],
+      [R`Incline: max angle, or range of $P$ / $m$ (slip up vs. slip down)`, 75, 1],
       [R`Tipping vs. sliding: $N$ moves to the edge, compare the two $P$ values`, 25, 0.75],
       [R`Two contacts (ladder, pole, man and rope): slip at both, $F=\mu N$ at each`, 25, 1] ]},
     { name:"Wedges & Bearings", leaves:[
@@ -212,9 +212,9 @@ const WEBS = [
       [R`Two-force members: force acts along the line between pins`, 50, 0.5],
       [R`Multi-body linkage: choose FBDs and moment points that kill unknowns`, 50, 0.75] ]},
     { name:"3D Equilibrium", leaves:[
-      [R`Position and force vectors from coordinates (unit vector × magnitude)`, 75, 0.5],
+      [R`Position and force vectors from coordinates (unit vector × magnitude)`, 100, 0.5],
       [R`$\mathbf M = \mathbf r \times \mathbf F$ by determinant`, 75, 0.5],
-      [R`Six equations: reactions at a fixed support or bearings`, 75, 0.5] ]},
+      [R`Six equations: reactions at a fixed support or bearings`, 100, 0.5] ]},
     { name:"Trusses", leaves:[
       [R`Zero-force members by inspection`, 75, 0.5],
       [R`Method of joints: tension vs. compression from the sign`, 75, 0.75],
@@ -222,7 +222,7 @@ const WEBS = [
   ]}
 ];
 
-const KEY = "staticsFinalTracker.v5";           // new key = fresh start at the tracker values
+const KEY = "staticsFinalTracker.v6";           // new key = fresh start at the tracker values
 const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
 let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
