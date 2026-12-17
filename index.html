@@ -186,8 +186,8 @@ const WEBS = [
     { name:"Moment Diagram (M)", leaves:[
       [R`$dM/dx=V$: $\Delta M$ = area under $V$; shape is one degree above $V$`, 75, 0.75],
       [R`Applied couple → jump in $M$ (clockwise couple → jump up)`, 75, 0.5],
-      [R`Local max/min of $M$ where $V=0$: find $x$, then $M$ there`, 75, 0.5],
-      [R`End checks: $M=0$ at free and pinned ends; diagram closes to 0`, 75, 0.25] ]}
+      [R`Local max/min of $M$ where $V=0$: find $x$, then $M$ there`, 100, 0.5],
+      [R`End checks: $M=0$ at free and pinned ends; diagram closes to 0`, 100, 0.25] ]}
   ]},
   { id:"friction", name:"Friction", ch:"Q1 · Lecture 24 · HW 10 #8–10 · Friction Practice 1–5", cats:[
     { name:"Dry Friction Rules", leaves:[
@@ -222,7 +222,7 @@ const WEBS = [
   ]}
 ];
 
-const KEY = "staticsFinalTracker.v3";           // new key = fresh start at the tracker values
+const KEY = "staticsFinalTracker.v4";           // new key = fresh start at the tracker values
 const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
 let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
