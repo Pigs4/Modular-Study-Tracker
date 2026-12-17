@@ -175,24 +175,24 @@ const R = String.raw;
 const WEBS = [
   { id:"smd", name:"Shear & Moment Diagrams", ch:"Q3 · Lectures 20–23 · HW 9–10 · Exam 4 P2–P3", cats:[
     { name:"Reactions & Loads", leaves:[
-      [R`Distributed load → resultant (area) at its centroid: uniform, triangle, trapezoid`, 50, 0.75],
+      [R`Distributed load → resultant (area) at its centroid: uniform, triangle, trapezoid`, 75, 0.75],
       [R`Variable $w(x)$: $R=\int w\,dx$, $\bar x=\int x\,w\,dx / R$`, 25, 0.25],
-      [R`Reactions with couples and overhangs: $\Sigma M$ about a support, check signs with $\Sigma F_y$`, 25, 1],
+      [R`Reactions with couples and overhangs: $\Sigma M$ about a support, check signs with $\Sigma F_y$`, 50, 1],
       [R`Internal hinge: split the beam at the pin ($M=0$ there)`, 25, 0.25] ]},
     { name:"Shear Diagram (V)", leaves:[
       [R`Point loads and reactions → jumps in $V$ (up for upward force)`, 75, 0.75],
-      [R`$dV/dx=-w$: $\Delta V = -$(area of load) across a span`, 50, 0.75],
-      [R`Label the shape: no load → constant, uniform → linear, linear → quadratic`, 50, 0.5] ]},
+      [R`$dV/dx=-w$: $\Delta V = -$(area of load) across a span`, 75, 0.75],
+      [R`Label the shape: no load → constant, uniform → linear, linear → quadratic`, 75, 0.5] ]},
     { name:"Moment Diagram (M)", leaves:[
-      [R`$dM/dx=V$: $\Delta M$ = area under $V$; shape is one degree above $V$`, 25, 0.75],
-      [R`Applied couple → jump in $M$ (clockwise couple → jump up)`, 25, 0.5],
-      [R`Local max/min of $M$ where $V=0$: find $x$, then $M$ there`, 25, 0.5],
-      [R`End checks: $M=0$ at free and pinned ends; diagram closes to 0`, 50, 0.25] ]}
+      [R`$dM/dx=V$: $\Delta M$ = area under $V$; shape is one degree above $V$`, 50, 0.75],
+      [R`Applied couple → jump in $M$ (clockwise couple → jump up)`, 50, 0.5],
+      [R`Local max/min of $M$ where $V=0$: find $x$, then $M$ there`, 50, 0.5],
+      [R`End checks: $M=0$ at free and pinned ends; diagram closes to 0`, 75, 0.25] ]}
   ]},
   { id:"friction", name:"Friction", ch:"Q1 · Lecture 24 · HW 10 #8–10 · Friction Practice 1–5", cats:[
     { name:"Dry Friction Rules", leaves:[
       [R`$F \le \mu_s N$; $F$ opposes the impending slip`, 50, 0.75],
-      [R`Unknown state: assume static, solve $F$, check vs. $\mu_s N$, else $F=\mu_k N$`, 25, 1],
+      [R`Unknown state: assume static, solve $F$, check vs. $\mu_s N$, else $F=\mu_k N$`, 50, 1],
       [R`Friction angle $\phi=\tan^{-1}\mu$`, 25, 0.25] ]},
     { name:"Single-Body Problems", leaves:[
       [R`Incline: max angle, or range of $P$ / $m$ (slip up vs. slip down)`, 25, 1],
@@ -222,7 +222,7 @@ const WEBS = [
   ]}
 ];
 
-const KEY = "staticsFinalTracker.v1";           // new key = fresh start at the tracker values
+const KEY = "staticsFinalTracker.v2";           // new key = fresh start at the tracker values
 const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
 let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
