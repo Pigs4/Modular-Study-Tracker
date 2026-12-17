@@ -5,8 +5,8 @@
 ==========================================================================================
 WHAT THIS IS
   A weighted proficiency tracker (index.html) for one exam. Swap in a new class by replacing
-  const WEBS (and the title/header text and storage KEY). Current class: MSE 3001 Applied
-  Chemical Thermodynamics, Exam 7 (Ch 16–17). KaTeX is bundled in /katex (the CDN is blocked in the build session),
+  const WEBS (and the title/header text and storage KEY). Current class: COE 2001 Statics,
+  Final Exam (friction, one Exam 1–2 problem, shear & moment diagram). KaTeX is bundled in /katex (the CDN is blocked in the build session),
   so everything works offline from a local folder or zip.
 
 HOW TO BUILD ONE FOR A NEW CLASS
@@ -57,7 +57,7 @@ STUDENT PREFERENCES THAT SHAPED THIS (carry over)
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thermo Exam 7 — Proficiency Tracker</title>
+<title>Statics Final — Proficiency Tracker</title>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -143,7 +143,7 @@ STUDENT PREFERENCES THAT SHAPED THIS (carry over)
 
 <section class="view" id="home">
   <header>
-    <div><h1>Applied Chemical Thermodynamics · Exam 7</h1><div class="sub">Ch 16–17 · Wed, Dec 16 · 9:00 AM — click a topic to open its web</div></div>
+    <div><h1>COE 2001 Statics · Final Exam</h1><div class="sub">3 questions, 19 pts · Thu, Dec 17 · 8:00 AM — click a topic to open its web</div></div>
     <div class="spacer"></div>
     <button class="btn" id="resetAll">Reset to starting values</button>
   </header>
@@ -168,84 +168,61 @@ STUDENT PREFERENCES THAT SHAPED THIS (carry over)
 
 <script>
 const R = String.raw;
-// Starting values = proficiency as of Wed Dec 16, 7:44 AM (level 0–4 → 0–100%).
-// Weights = estimated exam points, from how often each idea appears across 6 semesters of HW7
-// and the end-of-chapter study questions (16.1–16.27, 17.1–17.31).
+// COE 2001 Statics final (Thu Dec 17, 8:00–9:30 AM): 3 questions, 19 pts → ≈6.3 pts each.
+// Q1 friction · Q2 one Exam 1–2 problem · Q3 shear & moment diagram (professor's announcement).
+// Starting values = Max's showing on Exams 1, 2 and 4 (graded copies) and HW; friction is untested (HW only).
+// Weights = estimated points. The Exam 1–2 web splits its ≈6.3 pts across the four past problem types.
 const WEBS = [
-  { id:"curvature", name:"Curvature & Particle Size", ch:"Ch 16 · §16.1–16.2 · pp. 507–515", cats:[
-    { name:"Kelvin Equation", leaves:[
-      [R`Read Eq. 16.1: sign of $r$ → $p$ vs. $p_\infty$ (convex / flat / concave)`, 75, 4],
-      [R`Assumptions in the Kelvin derivation`, 75, 2],
-      [R`Kelvin math setup (e.g. crevice vs. relative humidity)`, 25, 4] ]},
-    { name:"Vapor Transport Effects", leaves:[
-      [R`Ostwald ripening of droplets`, 50, 2],
-      [R`Clouds need dust; supercooled droplets stay liquid`, 75, 2],
-      [R`Bergeron–Wegener ($p_{water} \gt p_{ice}$)`, 75, 1],
-      [R`Concave bridges condense below saturation`, 50, 2] ]},
-    { name:"Melting & Solubility", leaves:[
-      [R`Small particles melt lower (Eq. 16.2; Gibbs–Duhem analogy)`, 75, 3],
-      [R`Small particles are more soluble`, 75, 3] ]}
+  { id:"smd", name:"Shear & Moment Diagrams", ch:"Q3 · Lectures 20–23 · HW 9–10 · Exam 4 P2–P3", cats:[
+    { name:"Reactions & Loads", leaves:[
+      [R`Distributed load → resultant (area) at its centroid: uniform, triangle, trapezoid`, 50, 0.75],
+      [R`Variable $w(x)$: $R=\int w\,dx$, $\bar x=\int x\,w\,dx / R$`, 25, 0.25],
+      [R`Reactions with couples and overhangs: $\Sigma M$ about a support, check signs with $\Sigma F_y$`, 25, 1],
+      [R`Internal hinge: split the beam at the pin ($M=0$ there)`, 25, 0.25] ]},
+    { name:"Shear Diagram (V)", leaves:[
+      [R`Point loads and reactions → jumps in $V$ (up for upward force)`, 75, 0.75],
+      [R`$dV/dx=-w$: $\Delta V = -$(area of load) across a span`, 50, 0.75],
+      [R`Label the shape: no load → constant, uniform → linear, linear → quadratic`, 50, 0.5] ]},
+    { name:"Moment Diagram (M)", leaves:[
+      [R`$dM/dx=V$: $\Delta M$ = area under $V$; shape is one degree above $V$`, 25, 0.75],
+      [R`Applied couple → jump in $M$ (clockwise couple → jump up)`, 25, 0.5],
+      [R`Local max/min of $M$ where $V=0$: find $x$, then $M$ there`, 25, 0.5],
+      [R`End checks: $M=0$ at free and pinned ends; diagram closes to 0`, 50, 0.25] ]}
   ]},
-  { id:"surface", name:"Surface Composition & Surfactants", ch:"Ch 16 · §16.3–16.4 · pp. 515–530", cats:[
-    { name:"Gibbs Adsorption", leaves:[
-      [R`Dividing surface; meaning and units of $\Gamma_{2(\sigma)}$`, 75, 2],
-      [R`Sign of $\Gamma_{2(\sigma)}$ from the slope of $\gamma$ vs. $\ln a_2$`, 75, 4] ]},
-    { name:"Segregation Examples", leaves:[
-      [R`Ethanol in water: why $\gamma$ is nonlinear`, 75, 2],
-      [R`Tears of wine / Marangoni flow`, 75, 1],
-      [R`Sulfur in steel: $\gamma$ vs. $T$, weld pools`, 75, 4],
-      [R`Salts: ions avoid the surface ($\Gamma_2 \lt 0$)`, 75, 1] ]},
-    { name:"Surfactants", leaves:[
-      [R`Amphipathic structure; why $\gamma$ drops so much`, 75, 3],
-      [R`CMC, micelles, how soap lifts dirt`, 75, 3],
-      [R`Foam stability and antifoaming agents`, 50, 3],
-      [R`Froth flotation additives`, 50, 2] ]}
+  { id:"friction", name:"Friction", ch:"Q1 · Lecture 24 · HW 10 #8–10 · Friction Practice 1–5", cats:[
+    { name:"Dry Friction Rules", leaves:[
+      [R`$F \le \mu_s N$; $F$ opposes the impending slip`, 50, 0.75],
+      [R`Unknown state: assume static, solve $F$, check vs. $\mu_s N$, else $F=\mu_k N$`, 25, 1],
+      [R`Friction angle $\phi=\tan^{-1}\mu$`, 25, 0.25] ]},
+    { name:"Single-Body Problems", leaves:[
+      [R`Incline: max angle, or range of $P$ / $m$ (slip up vs. slip down)`, 25, 1],
+      [R`Tipping vs. sliding: $N$ moves to the edge, compare the two $P$ values`, 25, 0.75],
+      [R`Two contacts (ladder, pole, man and rope): slip at both, $F=\mu N$ at each`, 25, 1] ]},
+    { name:"Wedges & Bearings", leaves:[
+      [R`Wedge: FBD of each piece, friction on every sliding face`, 25, 0.75],
+      [R`Journal bearing: $r_f = r\sin\phi \approx \mu r$, pulley tensions`, 25, 0.75] ]}
   ]},
-  { id:"wetting", name:"Wetting & Contact Angle", ch:"Ch 17 · §17.1–17.4 · pp. 531–555", cats:[
-    { name:"Young–Dupré", leaves:[
-      [R`Eq. 17.7 as a force balance at the seam`, 75, 3],
-      [R`$\frac{\gamma_{sg}-\gamma_{sl}}{\gamma_{lg}} \gt 1$ → spreading; lyophilic / lyophobic`, 75, 3],
-      [R`What wets what: Teflon, like-wets-like, Ti/Cr, $T$`, 75, 4],
-      [R`Spherical cap geometry ($c$, $h$, $R$)`, 25, 2] ]},
-    { name:"Measuring θ", leaves:[
-      [R`Sessile drop; advancing vs. receding`, 25, 1],
-      [R`Wilhelmy plate: two equations, two unknowns`, 50, 1] ]},
-    { name:"Rough & Mixed Surfaces", leaves:[
-      [R`Wenzel (Eq. 17.10): roughness amplifies`, 75, 3],
-      [R`Hysteresis and V-scratch pinning`, 75, 3],
-      [R`Cassie (Eqs. 17.11–17.12) and rows of fibers`, 75, 4],
-      [R`Superhydrophobic: duck feathers, Gore-Tex, Cassie vs. Wenzel states`, 75, 4],
-      [R`Liquid lens on a liquid (§17.4)`, 25, 1] ]}
-  ]},
-  { id:"grains", name:"Grain Boundaries & Solid Surface Energy", ch:"Ch 17 · §17.5–17.6 · pp. 555–567", cats:[
-    { name:"Boundary Structure", leaves:[
-      [R`Edge vs. screw dislocations`, 75, 2],
-      [R`Low- vs. high-angle ($\approx 15°$); tilt vs. twist`, 50, 2],
-      [R`Coincidence boundaries, twins, recrystallization`, 50, 3] ]},
-    { name:"Dihedral Angles", leaves:[
-      [R`Law of sines (Eq. 17.13); why $120°$`, 75, 3],
-      [R`Second phase coats boundaries (Eq. 17.14)`, 50, 2],
-      [R`Hot shortness (FeS, Mn fix; Bi in Cu)`, 50, 3],
-      [R`Thermal etching (Eq. 17.15)`, 75, 3] ]},
-    { name:"Measuring Solid γ", leaves:[
-      [R`Zero creep: setup, heat treatment, Eq. 17.17`, 75, 4],
-      [R`Multiphase equilibrium: three angles`, 75, 3],
-      [R`Trends: $\gamma_{ss} \approx \frac{1}{3}\gamma_{sg}$, solid $\gt$ liquid, rises with $T_m$`, 50, 3] ]}
-  ]},
-  { id:"sintering", name:"Sintering", ch:"Ch 17 · §17.7 · pp. 567–579", cats:[
-    { name:"Stages", leaves:[
-      [R`Initial: necks form by Kelvin, no shrinkage`, 50, 1],
-      [R`Intermediate: boundary diffusion, $161°$, open pores`, 50, 1],
-      [R`Final: closed pores at $\approx 92\%$ density`, 50, 1] ]},
-    { name:"Grain Growth & Pores", leaves:[
-      [R`Grain growth: big grains eat small ones`, 50, 1],
-      [R`Pore drag, coarsening, pores trapped in grains`, 25, 1] ]},
-    { name:"Reaching Full Density", leaves:[
-      [R`Particle size, two-step firing, atmosphere, MgO in Al$_2$O$_3$`, 25, 1] ]}
+  { id:"exam12", name:"Exam 1–2 Problem", ch:"Q2 · Lectures 1–14 · HW 1–5 · Exams 1–2", cats:[
+    { name:"2D Moments & Resultants", leaves:[
+      [R`Moment about a point: $F_\perp d$ or $F_x d_y$ and $F_y d_x$, sign by sense`, 75, 0.5],
+      [R`Resultant of forces: sum components, magnitude and angle`, 50, 0.5],
+      [R`Couples and force–couple equivalent systems`, 50, 0.5] ]},
+    { name:"2D Equilibrium", leaves:[
+      [R`Support reactions by type: pin, roller, fixed`, 75, 0.5],
+      [R`Two-force members: force acts along the line between pins`, 50, 0.5],
+      [R`Multi-body linkage: choose FBDs and moment points that kill unknowns`, 50, 0.75] ]},
+    { name:"3D Equilibrium", leaves:[
+      [R`Position and force vectors from coordinates (unit vector × magnitude)`, 75, 0.5],
+      [R`$\mathbf M = \mathbf r \times \mathbf F$ by determinant`, 75, 0.5],
+      [R`Six equations: reactions at a fixed support or bearings`, 75, 0.5] ]},
+    { name:"Trusses", leaves:[
+      [R`Zero-force members by inspection`, 50, 0.5],
+      [R`Method of joints: tension vs. compression from the sign`, 50, 0.75],
+      [R`Method of sections: cut ≤ 3 members, moments where two meet`, 25, 0.75] ]}
   ]}
 ];
 
-const KEY = "thermoExam7Tracker.v9";           // new key = fresh start at the tracker values
+const KEY = "staticsFinalTracker.v1";           // new key = fresh start at the tracker values
 const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
 let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
