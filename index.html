@@ -216,13 +216,13 @@ const WEBS = [
       [R`$\mathbf M = \mathbf r \times \mathbf F$ by determinant`, 75, 0.5],
       [R`Six equations: reactions at a fixed support or bearings`, 75, 0.5] ]},
     { name:"Trusses", leaves:[
-      [R`Zero-force members by inspection`, 50, 0.5],
-      [R`Method of joints: tension vs. compression from the sign`, 50, 0.75],
+      [R`Zero-force members by inspection`, 75, 0.5],
+      [R`Method of joints: tension vs. compression from the sign`, 75, 0.75],
       [R`Method of sections: cut ≤ 3 members, moments where two meet`, 25, 0.75] ]}
   ]}
 ];
 
-const KEY = "staticsFinalTracker.v4";           // new key = fresh start at the tracker values
+const KEY = "staticsFinalTracker.v5";           // new key = fresh start at the tracker values
 const defaults = () => { const s={}; WEBS.forEach(w=>w.cats.forEach((c,ci)=>c.leaves.forEach((l,li)=>s[`${w.id}|${ci}|${li}`]=l[1]))); return s; };
 let state = (()=>{ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign(defaults(), JSON.parse(r)); }catch(e){} return defaults(); })();
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
